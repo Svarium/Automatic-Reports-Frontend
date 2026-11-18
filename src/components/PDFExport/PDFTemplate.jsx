@@ -78,13 +78,18 @@ const PDFTemplate = ({ contentRef }) => {
     };
 
     const parseCoursesStr = (str) => {
-        if (!str || typeof str !== 'string') return { percent: 0, label: t('courses.percentOfCourses', { percent: 0, total: 0 }) };
+        if (!str || typeof str !== 'string') return { current: 0, total: 1, percent: 0, label: t('courses.percentOfCourses', { percent: 0, total: 0 }) };
         const parts = str.split(' de ');
-        if (parts.length < 2) return { percent: 0, label: str };
+        if (parts.length < 2) return { current: 0, total: 1, percent: 0, label: str };
         const current = parseFloat(parts[0]) || 0;
         const total = parseFloat(parts[1].split(' ')[0]) || 1;
+        const percent = total === 1
+            ? Math.min(100, Math.max(0, (current / total) * 100))  // caso especial Senior Track: "1.0 de 1" → 100%, "0.9 de 1" → 90%
+            : Math.min(100, Math.max(0, current));                  // caso normal: el numerador ya es el porcentaje
         return {
-            percent: Math.min(100, Math.max(0, current)),
+            current,
+            total,
+            percent,
             label: t('courses.percentOfCourses', { percent: current, total }),
         };
     };
