@@ -1,11 +1,24 @@
-﻿import { useSortable } from '@dnd-kit/sortable';
+import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import SemaphoreSelector from '../SemaphoreSelector/SemaphoreSelector';
 import { GROUP_FEEDBACK_OPTIONS, normalizeFeedbackKey } from '../../utils/constants';
+import { formatReferenceDate, parseClassesRatio, parseCoursesProgress } from '../../utils/formatters';
 import { useReport } from '../../context/ReportContext';
 
-const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGroupMandatoryCourses, vitalityTimeWindow, progressTimeWindow }) => {
-    const { semaphores, groupFeedback, t } = useReport();
+const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGroupMandatoryCourses, showClassesCol, showCoursesCol, vitalityTimeWindow, progressTimeWindow }) => {
+    const {
+        semaphores,
+        groupFeedback,
+        showGroupTotalCourses,
+        showGroupTotalClasses,
+        showGroupMandatoryClasses,
+        showGroupWeeklyPace,
+        showGroupEnrollmentContext,
+        showGroupVitality,
+        showGroupRecentProgress,
+        locale,
+        t,
+    } = useReport();
     const {
         attributes,
         listeners,
@@ -28,26 +41,20 @@ const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGro
         backgroundColor: isDragging ? '#2a2a2a' : undefined,
     };
 
-    const parseCoursesStr = (str) => {
-        if (!str || typeof str !== 'string') return { current: 0, total: 1, percent: 0, label: t('courses.percentOfCourses', { percent: 0, total: 0 }) };
-        const parts = str.split(' de ');
-        if (parts.length < 2) return { current: 0, total: 1, percent: 0, label: str };
-        const current = parseFloat(parts[0]) || 0;
-        const totalPart = parts[1].split(' ')[0];
-        const total = parseFloat(totalPart) || 1;
-        const percent = total === 1
-            ? Math.min(100, Math.max(0, (current / total) * 100))  // caso especial Senior Track: "1.0 de 1" → 100%
-            : Math.min(100, Math.max(0, current));                  // caso normal: el numerador ya es el porcentaje
-        return { current, total, percent, label: t('courses.percentOfCourses', { percent: current, total }) };
-    };
-
-    const parsedTotalCourses = parseCoursesStr(group.metrics.courses_completion_percent);
+    const parsedTotalCourses = parseCoursesProgress(group.metrics.courses_completion_percent, t);
     const parsedMandatoryCourses = group.metrics.mandatory_courses_completion_percent !== null
-        ? parseCoursesStr(group.metrics.mandatory_courses_completion_percent)
+        ? parseCoursesProgress(group.metrics.mandatory_courses_completion_percent, t)
         : null;
 
     const vitalityValue = group.metrics[`digital_vitality_${vitalityTimeWindow}_percent`];
     const progressValue = group.metrics[`recent_progress_${progressTimeWindow}_percent`];
+    const parsedMandatoryClasses = parseClassesRatio(group.metrics.mandatory_classes_completion_percent);
+    const formattedEnrollmentDate = formatReferenceDate(group.metrics.enrollment_reference_date, locale);
+    const avgWeeks = group.metrics.avg_weeks_enrolled;
+    const hasEnrollmentMeta = showGroupEnrollmentContext && (formattedEnrollmentDate || (avgWeeks !== null && avgWeeks !== undefined));
+    const weeklyPace = group.metrics.mandatory_classes_pace_percent_per_week;
+    const hasWeeklyPace = showGroupWeeklyPace && weeklyPace !== null && weeklyPace !== undefined;
+    const showMandatoryClassesBar = showGroupMandatoryClasses && parsedMandatoryClasses !== null;
     const studentsLabel = group.students_count === 1
         ? t('students.studentCount', { count: group.students_count })
         : t('students.studentsCount', { count: group.students_count });
@@ -83,6 +90,14 @@ const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGro
                 <div className="group-name-cell">
                     <div className="name-main">{group.route_name}</div>
                     <div className="name-sub">{studentsLabel}</div>
+                    {hasEnrollmentMeta && (
+                        <div className="table-enrollment-meta">
+                            📅 {[
+                                formattedEnrollmentDate ? t('students.enrollmentInline', { date: formattedEnrollmentDate }) : null,
+                                avgWeeks !== null && avgWeeks !== undefined ? t('students.weeksShort', { count: avgWeeks }) : null,
+                            ].filter(Boolean).join(' · ')}
+                        </div>
+                    )}
                     {isAlert && (
                         <div className="table-feedback-pills">
                             {GROUP_FEEDBACK_OPTIONS.map((option) => (
@@ -105,55 +120,98 @@ const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGro
                     compact={true}
                 />
             </td>
-            <td className="td-metric">
-                {renderStylizedMetric(group.metrics.classes_completion_percent)}
-            </td>
-            <td className="td-metric" style={{ minWidth: '180px' }}>
-                {group.metrics.mandatory_courses_completion_percent !== null && (
+            {showClassesCol && (
+                <td className="td-metric" style={{ minWidth: '170px' }}>
                     <div className="table-dual-progress">
-                        {showGroupMandatoryCourses && parsedMandatoryCourses && (
+                        {showGroupTotalClasses && (
+                            <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                {renderStylizedMetric(group.metrics.classes_completion_percent)}
+                            </div>
+                        )}
+                        {showMandatoryClassesBar && (
                             <div className="table-progress-track">
                                 <div className="table-track-header">
-                                    <span className="table-track-label">{t('students.mandatory')}</span>
-                                    <span className="table-track-value">{parsedMandatoryCourses.label}</span>
+                                    <span className="table-track-label">{t('students.mandatoryClasses')}</span>
+                                    <span className="table-track-value">
+                                        {t('courses.mandatoryClassesRatio', {
+                                            current: parsedMandatoryClasses.current,
+                                            total: parsedMandatoryClasses.total,
+                                            percent: parsedMandatoryClasses.percentFormatted,
+                                        })}
+                                    </span>
                                 </div>
                                 <div className="table-progress-bar-container">
                                     <div
-                                        className="table-progress-bar-fill green-fill"
-                                        style={{ width: `${parsedMandatoryCourses.percent}%` }}
+                                        className="table-progress-bar-fill teal-fill"
+                                        style={{ width: `${parsedMandatoryClasses.percent}%` }}
                                     ></div>
                                 </div>
                             </div>
                         )}
-
-                        <div className="table-progress-track">
-                            <div className="table-track-header">
-                                <span className="table-track-label">{t('students.totalCourses')}</span>
-                                <span className="table-track-value" style={{ fontSize: '0.75rem' }}>{parsedTotalCourses.label}</span>
+                        {hasWeeklyPace && (
+                            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2px' }}>
+                                <span className="table-pace-badge">
+                                    🚀 {t('students.pacePerWeek', { value: weeklyPace })}
+                                </span>
                             </div>
-                            <div className="table-progress-bar-container">
-                                <div
-                                    className="table-progress-bar-fill blue-fill"
-                                    style={{ width: `${parsedTotalCourses.percent}%` }}
-                                ></div>
-                            </div>
-                        </div>
-                        <div style={{ marginTop: '4px', fontSize: '0.65rem', color: '#999', textAlign: 'left' }}>
-                            {t('students.totalCoursesNote')}
-                        </div>
+                        )}
                     </div>
-                )}
-            </td>
-            <td className="td-metric">
-                <span className="table-simple-metric">
-                    {vitalityValue === 100 ? '100' : vitalityValue?.toFixed(1)}%
-                </span>
-            </td>
-            <td className="td-metric">
-                <span className="table-simple-metric">
-                    {progressValue === 100 ? '100' : progressValue?.toFixed(1)}%
-                </span>
-            </td>
+                </td>
+            )}
+            {showCoursesCol && (
+                <td className="td-metric" style={{ minWidth: '180px' }}>
+                    {group.metrics.mandatory_courses_completion_percent !== null && (
+                        <div className="table-dual-progress">
+                            {showGroupMandatoryCourses && parsedMandatoryCourses && (
+                                <div className="table-progress-track">
+                                    <div className="table-track-header">
+                                        <span className="table-track-label">{t('students.mandatory')}</span>
+                                        <span className="table-track-value">{parsedMandatoryCourses.label}</span>
+                                    </div>
+                                    <div className="table-progress-bar-container">
+                                        <div
+                                            className="table-progress-bar-fill green-fill"
+                                            style={{ width: `${parsedMandatoryCourses.percent}%` }}
+                                        ></div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {showGroupTotalCourses && (
+                                <div className="table-progress-track">
+                                    <div className="table-track-header">
+                                        <span className="table-track-label">{t('students.totalCourses')}</span>
+                                        <span className="table-track-value" style={{ fontSize: '0.75rem' }}>{parsedTotalCourses.label}</span>
+                                    </div>
+                                    <div className="table-progress-bar-container">
+                                        <div
+                                            className="table-progress-bar-fill blue-fill"
+                                            style={{ width: `${parsedTotalCourses.percent}%` }}
+                                        ></div>
+                                    </div>
+                                </div>
+                            )}
+                            <div style={{ marginTop: '4px', fontSize: '0.65rem', color: '#999', textAlign: 'left' }}>
+                                {t('students.totalCoursesNote')}
+                            </div>
+                        </div>
+                    )}
+                </td>
+            )}
+            {showGroupVitality && (
+                <td className="td-metric">
+                    <span className="table-simple-metric">
+                        {vitalityValue === 100 ? '100' : vitalityValue?.toFixed(1)}%
+                    </span>
+                </td>
+            )}
+            {showGroupRecentProgress && (
+                <td className="td-metric">
+                    <span className="table-simple-metric">
+                        {progressValue === 100 ? '100' : progressValue?.toFixed(1)}%
+                    </span>
+                </td>
+            )}
         </tr>
     );
 };

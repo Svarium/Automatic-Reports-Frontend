@@ -1,6 +1,7 @@
 import { useReport } from '../../context/ReportContext';
 import DoughnutChart from '../Charts/DoughnutChart';
 import StudentGroupTable from './StudentGroupTable';
+import { formatReferenceDate } from '../../utils/formatters';
 import './StudentMetrics.css';
 import {
     DndContext,
@@ -25,12 +26,31 @@ const StudentMetrics = () => {
         reorderStudentGroups,
         showMandatoryCourseMetric,
         setShowMandatoryCourseMetric,
+        showMandatoryClassesAvgMetric,
+        setShowMandatoryClassesAvgMetric,
+        showCourseContextSummary,
+        setShowCourseContextSummary,
         showVitalityMetric,
         setShowVitalityMetric,
         showProgressMetric,
         setShowProgressMetric,
         showGroupMandatoryCourses,
         setShowGroupMandatoryCourses,
+        showGroupTotalCourses,
+        setShowGroupTotalCourses,
+        showGroupTotalClasses,
+        setShowGroupTotalClasses,
+        showGroupMandatoryClasses,
+        setShowGroupMandatoryClasses,
+        showGroupWeeklyPace,
+        setShowGroupWeeklyPace,
+        showGroupEnrollmentContext,
+        setShowGroupEnrollmentContext,
+        showGroupVitality,
+        setShowGroupVitality,
+        showGroupRecentProgress,
+        setShowGroupRecentProgress,
+        locale,
         t,
     } = useReport();
 
@@ -49,7 +69,38 @@ const StudentMetrics = () => {
 
     const { students } = reportData;
     const { summary, groups } = students;
-    const showSummaryCharts = showMandatoryCourseMetric || showVitalityMetric || showProgressMetric;
+    const hasMandatoryClassesAvg = summary?.mandatory_classes_avg_percent !== null && summary?.mandatory_classes_avg_percent !== undefined;
+    const hasCourseContext = [
+        summary?.enrollment_reference_date,
+        summary?.avg_weeks_enrolled,
+        summary?.mandatory_classes_pace_percent_per_week,
+    ].some((val) => val !== null && val !== undefined);
+    const formattedEnrollmentDate = formatReferenceDate(summary?.enrollment_reference_date, locale);
+    const hasGroupEnrollment = groups?.some(
+        (g) => g.metrics?.enrollment_reference_date !== null && g.metrics?.enrollment_reference_date !== undefined
+            || (g.metrics?.avg_weeks_enrolled !== null && g.metrics?.avg_weeks_enrolled !== undefined)
+    );
+    const hasGroupMandatoryClasses = groups?.some(
+        (g) => g.metrics?.mandatory_classes_completion_percent !== null && g.metrics?.mandatory_classes_completion_percent !== undefined
+    );
+    const hasGroupWeeklyPace = groups?.some(
+        (g) => g.metrics?.mandatory_classes_pace_percent_per_week !== null && g.metrics?.mandatory_classes_pace_percent_per_week !== undefined
+    );
+    const groupToggleItems = [
+        hasGroupEnrollment && { key: 'enrollment', label: t('students.toggleGroupEnrollment'), checked: showGroupEnrollmentContext, onChange: setShowGroupEnrollmentContext },
+        { key: 'totalClasses', label: t('students.toggleGroupTotalClasses'), checked: showGroupTotalClasses, onChange: setShowGroupTotalClasses },
+        hasGroupMandatoryClasses && { key: 'mandatoryClasses', label: t('students.toggleGroupMandatoryClasses'), checked: showGroupMandatoryClasses, onChange: setShowGroupMandatoryClasses },
+        hasGroupWeeklyPace && { key: 'weeklyPace', label: t('students.toggleGroupWeeklyPace'), checked: showGroupWeeklyPace, onChange: setShowGroupWeeklyPace },
+        { key: 'vitality', label: t('students.toggleGroupVitality'), checked: showGroupVitality, onChange: setShowGroupVitality },
+        { key: 'recentProgress', label: t('students.toggleGroupRecentProgress'), checked: showGroupRecentProgress, onChange: setShowGroupRecentProgress },
+        { key: 'totalCourses', label: t('students.toggleGroupTotalCourses'), checked: showGroupTotalCourses, onChange: setShowGroupTotalCourses },
+        { key: 'mandatoryCourses', label: t('students.toggleGroupMandatoryCourses'), checked: showGroupMandatoryCourses, onChange: setShowGroupMandatoryCourses },
+    ].filter(Boolean);
+    const showSummaryCharts =
+        showMandatoryCourseMetric ||
+        (hasMandatoryClassesAvg && showMandatoryClassesAvgMetric) ||
+        showVitalityMetric ||
+        showProgressMetric;
 
     const handleDragEnd = (event) => {
         const { active, over } = event;
@@ -68,7 +119,7 @@ const StudentMetrics = () => {
                 <div className="summary-header">
                     <h3 className="summary-title" style={{ margin: 0 }}>{t('students.summary')}</h3>
                     <div className="summary-toggles">
-                        <label className="metric-toggle">
+                        <label className={`metric-toggle ${showMandatoryCourseMetric ? 'active' : 'inactive'}`}>
                             <span className="toggle-label">{t('students.showMandatoryRate')}</span>
                             <div className={`switch ${showMandatoryCourseMetric ? 'on' : 'off'}`}>
                                 <input
@@ -79,7 +130,33 @@ const StudentMetrics = () => {
                                 <span className="slider"></span>
                             </div>
                         </label>
-                        <label className="metric-toggle">
+                        {hasMandatoryClassesAvg && (
+                            <label className={`metric-toggle ${showMandatoryClassesAvgMetric ? 'active' : 'inactive'}`}>
+                                <span className="toggle-label">{t('students.showMandatoryClassesAvg')}</span>
+                                <div className={`switch ${showMandatoryClassesAvgMetric ? 'on' : 'off'}`}>
+                                    <input
+                                        type="checkbox"
+                                        checked={showMandatoryClassesAvgMetric}
+                                        onChange={(e) => setShowMandatoryClassesAvgMetric(e.target.checked)}
+                                    />
+                                    <span className="slider"></span>
+                                </div>
+                            </label>
+                        )}
+                        {hasCourseContext && (
+                            <label className={`metric-toggle ${showCourseContextSummary ? 'active' : 'inactive'}`}>
+                                <span className="toggle-label">{t('students.showCourseContext')}</span>
+                                <div className={`switch ${showCourseContextSummary ? 'on' : 'off'}`}>
+                                    <input
+                                        type="checkbox"
+                                        checked={showCourseContextSummary}
+                                        onChange={(e) => setShowCourseContextSummary(e.target.checked)}
+                                    />
+                                    <span className="slider"></span>
+                                </div>
+                            </label>
+                        )}
+                        <label className={`metric-toggle ${showVitalityMetric ? 'active' : 'inactive'}`}>
                             <span className="toggle-label">{t('students.showVitalityMetric')}</span>
                             <div className={`switch ${showVitalityMetric ? 'on' : 'off'}`}>
                                 <input
@@ -90,7 +167,7 @@ const StudentMetrics = () => {
                                 <span className="slider"></span>
                             </div>
                         </label>
-                        <label className="metric-toggle">
+                        <label className={`metric-toggle ${showProgressMetric ? 'active' : 'inactive'}`}>
                             <span className="toggle-label">{t('students.showProgressMetric')}</span>
                             <div className={`switch ${showProgressMetric ? 'on' : 'off'}`}>
                                 <input
@@ -113,6 +190,14 @@ const StudentMetrics = () => {
                                 colors={['#00cc7e', '#333']}
                             />
                         )}
+                        {hasMandatoryClassesAvg && showMandatoryClassesAvgMetric && (
+                            <DoughnutChart
+                                title={t('students.mandatoryClassesAvgTitle')}
+                                data={[summary.mandatory_classes_avg_percent, 100 - summary.mandatory_classes_avg_percent]}
+                                labels={[t('students.completed'), t('students.pending')]}
+                                colors={['#14b8a6', '#333']}
+                            />
+                        )}
                         {showVitalityMetric && (
                             <DoughnutChart
                                 title={`${t('students.vitalityTitle')} (30 ${t('common.days', { count: 30 })})`}
@@ -131,36 +216,77 @@ const StudentMetrics = () => {
                         )}
                     </div>
                 )}
+                {hasCourseContext && showCourseContextSummary && (
+                    <div className="course-context-strip">
+                        <div className="course-context-header">{t('students.courseContextTitle')}</div>
+                        <div className="course-context-items">
+                            {formattedEnrollmentDate && (
+                                <div className="course-context-item">
+                                    <span className="context-icon">📅</span>
+                                    <div className="context-info">
+                                        <span className="context-label">{t('students.enrollmentStart')}</span>
+                                        <span className="context-value">{formattedEnrollmentDate}</span>
+                                    </div>
+                                </div>
+                            )}
+                            {summary.avg_weeks_enrolled !== null && summary.avg_weeks_enrolled !== undefined && (
+                                <div className="course-context-item">
+                                    <span className="context-icon">⏱️</span>
+                                    <div className="context-info">
+                                        <span className="context-label">{t('students.avgWeeksEnrolled')}</span>
+                                        <span className="context-value">{t('students.weeksCount', { count: summary.avg_weeks_enrolled })}</span>
+                                    </div>
+                                </div>
+                            )}
+                            {summary.mandatory_classes_pace_percent_per_week !== null && summary.mandatory_classes_pace_percent_per_week !== undefined && (
+                                <div className="course-context-item">
+                                    <span className="context-icon">🚀</span>
+                                    <div className="context-info">
+                                        <span className="context-label">{t('students.weeklyPace')}</span>
+                                        <span className="context-value accent-teal">
+                                            {t('students.pacePerWeek', { value: summary.mandatory_classes_pace_percent_per_week })}
+                                        </span>
+                                        <span className="context-hint">{t('students.weeklyPaceHint')}</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
 
-            <div className="groups-header-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <div className="groups-header-section">
+                <div className="groups-header-row">
                     <h3 className="groups-title" style={{ margin: 0 }}>{t('students.groupsByRoute')}</h3>
-                    <label className="metric-toggle" style={{ margin: 0 }}>
-                        <span className="toggle-label" style={{ fontSize: '0.85rem' }}>{t('students.includeMandatoryDetail')}</span>
-                        <div className={`switch ${showGroupMandatoryCourses ? 'on' : 'off'}`}>
-                            <input
-                                type="checkbox"
-                                checked={showGroupMandatoryCourses}
-                                onChange={(e) => setShowGroupMandatoryCourses(e.target.checked)}
-                            />
-                            <span className="slider"></span>
-                        </div>
-                    </label>
+                    <div className="view-toggle">
+                        <button
+                            className={`toggle-btn ${studentViewMode === 'cards' ? 'active' : ''}`}
+                            onClick={() => setStudentViewMode('cards')}
+                        >
+                            {t('students.cards')}
+                        </button>
+                        <button
+                            className={`toggle-btn ${studentViewMode === 'table' ? 'active' : ''}`}
+                            onClick={() => setStudentViewMode('table')}
+                        >
+                            {t('students.table')}
+                        </button>
+                    </div>
                 </div>
-                <div className="view-toggle">
-                    <button
-                        className={`toggle-btn ${studentViewMode === 'cards' ? 'active' : ''}`}
-                        onClick={() => setStudentViewMode('cards')}
-                    >
-                        {t('students.cards')}
-                    </button>
-                    <button
-                        className={`toggle-btn ${studentViewMode === 'table' ? 'active' : ''}`}
-                        onClick={() => setStudentViewMode('table')}
-                    >
-                        {t('students.table')}
-                    </button>
+                <div className="group-toggles">
+                    {groupToggleItems.map((item) => (
+                        <label key={item.key} className={`metric-toggle ${item.checked ? 'active' : 'inactive'}`}>
+                            <span className="toggle-label">{item.label}</span>
+                            <div className={`switch ${item.checked ? 'on' : 'off'}`}>
+                                <input
+                                    type="checkbox"
+                                    checked={item.checked}
+                                    onChange={(e) => item.onChange(e.target.checked)}
+                                />
+                                <span className="slider"></span>
+                            </div>
+                        </label>
+                    ))}
                 </div>
             </div>
 

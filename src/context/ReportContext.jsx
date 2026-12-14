@@ -44,9 +44,18 @@ export const ReportProvider = ({ children }) => {
 
     // Opciones de visualización de métricas
     const [showMandatoryCourseMetric, setShowMandatoryCourseMetric] = useState(true);
+    const [showMandatoryClassesAvgMetric, setShowMandatoryClassesAvgMetric] = useState(true);
+    const [showCourseContextSummary, setShowCourseContextSummary] = useState(true);
     const [showVitalityMetric, setShowVitalityMetric] = useState(true);
     const [showProgressMetric, setShowProgressMetric] = useState(true);
     const [showGroupMandatoryCourses, setShowGroupMandatoryCourses] = useState(true);
+    const [showGroupTotalCourses, setShowGroupTotalCourses] = useState(true);
+    const [showGroupTotalClasses, setShowGroupTotalClasses] = useState(true);
+    const [showGroupMandatoryClasses, setShowGroupMandatoryClasses] = useState(true);
+    const [showGroupWeeklyPace, setShowGroupWeeklyPace] = useState(true);
+    const [showGroupEnrollmentContext, setShowGroupEnrollmentContext] = useState(true);
+    const [showGroupVitality, setShowGroupVitality] = useState(true);
+    const [showGroupRecentProgress, setShowGroupRecentProgress] = useState(true);
     const [vitalityTimeWindow, setVitalityTimeWindow] = useState('30d');
     const [progressTimeWindow, setProgressTimeWindow] = useState('15d');
     const t = (key, params) => translate(language, key, params);
@@ -323,8 +332,18 @@ export const ReportProvider = ({ children }) => {
         setIncludeTeachers(true);
         setStudentViewMode('cards');
         setShowMandatoryCourseMetric(true);
+        setShowMandatoryClassesAvgMetric(true);
+        setShowCourseContextSummary(true);
         setShowVitalityMetric(true);
         setShowProgressMetric(true);
+        setShowGroupMandatoryCourses(true);
+        setShowGroupTotalCourses(true);
+        setShowGroupTotalClasses(true);
+        setShowGroupMandatoryClasses(true);
+        setShowGroupWeeklyPace(true);
+        setShowGroupEnrollmentContext(true);
+        setShowGroupVitality(true);
+        setShowGroupRecentProgress(true);
         setLanguage('es');
     };
 
@@ -434,12 +453,30 @@ export const ReportProvider = ({ children }) => {
         setStudentViewMode,
         showMandatoryCourseMetric,
         setShowMandatoryCourseMetric,
+        showMandatoryClassesAvgMetric,
+        setShowMandatoryClassesAvgMetric,
+        showCourseContextSummary,
+        setShowCourseContextSummary,
         showVitalityMetric,
         setShowVitalityMetric,
         showProgressMetric,
         setShowProgressMetric,
         showGroupMandatoryCourses,
         setShowGroupMandatoryCourses,
+        showGroupTotalCourses,
+        setShowGroupTotalCourses,
+        showGroupTotalClasses,
+        setShowGroupTotalClasses,
+        showGroupMandatoryClasses,
+        setShowGroupMandatoryClasses,
+        showGroupWeeklyPace,
+        setShowGroupWeeklyPace,
+        showGroupEnrollmentContext,
+        setShowGroupEnrollmentContext,
+        showGroupVitality,
+        setShowGroupVitality,
+        showGroupRecentProgress,
+        setShowGroupRecentProgress,
         vitalityTimeWindow,
         setVitalityTimeWindow,
         progressTimeWindow,
