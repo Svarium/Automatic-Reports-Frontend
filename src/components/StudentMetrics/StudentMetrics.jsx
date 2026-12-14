@@ -36,6 +36,20 @@ const StudentMetrics = () => {
         setShowProgressMetric,
         showGroupMandatoryCourses,
         setShowGroupMandatoryCourses,
+        showGroupTotalCourses,
+        setShowGroupTotalCourses,
+        showGroupTotalClasses,
+        setShowGroupTotalClasses,
+        showGroupMandatoryClasses,
+        setShowGroupMandatoryClasses,
+        showGroupWeeklyPace,
+        setShowGroupWeeklyPace,
+        showGroupEnrollmentContext,
+        setShowGroupEnrollmentContext,
+        showGroupVitality,
+        setShowGroupVitality,
+        showGroupRecentProgress,
+        setShowGroupRecentProgress,
         locale,
         t,
     } = useReport();
@@ -62,6 +76,26 @@ const StudentMetrics = () => {
         summary?.mandatory_classes_pace_percent_per_week,
     ].some((val) => val !== null && val !== undefined);
     const formattedEnrollmentDate = formatReferenceDate(summary?.enrollment_reference_date, locale);
+    const hasGroupEnrollment = groups?.some(
+        (g) => g.metrics?.enrollment_reference_date !== null && g.metrics?.enrollment_reference_date !== undefined
+            || (g.metrics?.avg_weeks_enrolled !== null && g.metrics?.avg_weeks_enrolled !== undefined)
+    );
+    const hasGroupMandatoryClasses = groups?.some(
+        (g) => g.metrics?.mandatory_classes_completion_percent !== null && g.metrics?.mandatory_classes_completion_percent !== undefined
+    );
+    const hasGroupWeeklyPace = groups?.some(
+        (g) => g.metrics?.mandatory_classes_pace_percent_per_week !== null && g.metrics?.mandatory_classes_pace_percent_per_week !== undefined
+    );
+    const groupToggleItems = [
+        hasGroupEnrollment && { key: 'enrollment', label: t('students.toggleGroupEnrollment'), checked: showGroupEnrollmentContext, onChange: setShowGroupEnrollmentContext },
+        { key: 'totalClasses', label: t('students.toggleGroupTotalClasses'), checked: showGroupTotalClasses, onChange: setShowGroupTotalClasses },
+        hasGroupMandatoryClasses && { key: 'mandatoryClasses', label: t('students.toggleGroupMandatoryClasses'), checked: showGroupMandatoryClasses, onChange: setShowGroupMandatoryClasses },
+        hasGroupWeeklyPace && { key: 'weeklyPace', label: t('students.toggleGroupWeeklyPace'), checked: showGroupWeeklyPace, onChange: setShowGroupWeeklyPace },
+        { key: 'vitality', label: t('students.toggleGroupVitality'), checked: showGroupVitality, onChange: setShowGroupVitality },
+        { key: 'recentProgress', label: t('students.toggleGroupRecentProgress'), checked: showGroupRecentProgress, onChange: setShowGroupRecentProgress },
+        { key: 'totalCourses', label: t('students.toggleGroupTotalCourses'), checked: showGroupTotalCourses, onChange: setShowGroupTotalCourses },
+        { key: 'mandatoryCourses', label: t('students.toggleGroupMandatoryCourses'), checked: showGroupMandatoryCourses, onChange: setShowGroupMandatoryCourses },
+    ].filter(Boolean);
     const showSummaryCharts =
         showMandatoryCourseMetric ||
         (hasMandatoryClassesAvg && showMandatoryClassesAvgMetric) ||
@@ -221,34 +255,38 @@ const StudentMetrics = () => {
                 )}
             </div>
 
-            <div className="groups-header-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <div className="groups-header-section">
+                <div className="groups-header-row">
                     <h3 className="groups-title" style={{ margin: 0 }}>{t('students.groupsByRoute')}</h3>
-                    <label className="metric-toggle" style={{ margin: 0 }}>
-                        <span className="toggle-label" style={{ fontSize: '0.85rem' }}>{t('students.includeMandatoryDetail')}</span>
-                        <div className={`switch ${showGroupMandatoryCourses ? 'on' : 'off'}`}>
-                            <input
-                                type="checkbox"
-                                checked={showGroupMandatoryCourses}
-                                onChange={(e) => setShowGroupMandatoryCourses(e.target.checked)}
-                            />
-                            <span className="slider"></span>
-                        </div>
-                    </label>
+                    <div className="view-toggle">
+                        <button
+                            className={`toggle-btn ${studentViewMode === 'cards' ? 'active' : ''}`}
+                            onClick={() => setStudentViewMode('cards')}
+                        >
+                            {t('students.cards')}
+                        </button>
+                        <button
+                            className={`toggle-btn ${studentViewMode === 'table' ? 'active' : ''}`}
+                            onClick={() => setStudentViewMode('table')}
+                        >
+                            {t('students.table')}
+                        </button>
+                    </div>
                 </div>
-                <div className="view-toggle">
-                    <button
-                        className={`toggle-btn ${studentViewMode === 'cards' ? 'active' : ''}`}
-                        onClick={() => setStudentViewMode('cards')}
-                    >
-                        {t('students.cards')}
-                    </button>
-                    <button
-                        className={`toggle-btn ${studentViewMode === 'table' ? 'active' : ''}`}
-                        onClick={() => setStudentViewMode('table')}
-                    >
-                        {t('students.table')}
-                    </button>
+                <div className="group-toggles">
+                    {groupToggleItems.map((item) => (
+                        <label key={item.key} className={`metric-toggle ${item.checked ? 'active' : 'inactive'}`}>
+                            <span className="toggle-label">{item.label}</span>
+                            <div className={`switch ${item.checked ? 'on' : 'off'}`}>
+                                <input
+                                    type="checkbox"
+                                    checked={item.checked}
+                                    onChange={(e) => item.onChange(e.target.checked)}
+                                />
+                                <span className="slider"></span>
+                            </div>
+                        </label>
+                    ))}
                 </div>
             </div>
 

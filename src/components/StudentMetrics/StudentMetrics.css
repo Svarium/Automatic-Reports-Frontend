@@ -206,13 +206,61 @@
     gap: var(--spacing-md);
 }
 
+.groups-header-section {
+    margin: 2rem 0 var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 .groups-header-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 2rem 0 var(--spacing-lg);
     border-bottom: 1px solid #333;
     padding-bottom: var(--spacing-sm);
+}
+
+.group-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background-color: rgba(255, 255, 255, 0.025);
+    border: 1px solid #2d2d2d;
+    border-radius: 12px;
+}
+
+.group-toggles .metric-toggle {
+    flex: 1 1 auto;
+    min-width: fit-content;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background-color: rgba(255, 255, 255, 0.02);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.group-toggles .metric-toggle.active {
+    background-color: rgba(33, 150, 243, 0.09);
+    border-color: rgba(33, 150, 243, 0.3);
+}
+
+.group-toggles .metric-toggle.active .toggle-label {
+    color: #e2e8f0;
+}
+
+.group-toggles .metric-toggle.inactive {
+    opacity: 0.65;
+}
+
+.group-toggles .metric-toggle:hover {
+    opacity: 1;
+    border-color: rgba(255, 255, 255, 0.15);
 }
 
 .groups-title {
@@ -309,9 +357,15 @@
     color: #999;
 }
 
+.group-enrollment-meta {
+    font-size: 0.78rem;
+    color: #8b949e;
+    margin-top: 3px;
+}
+
 .group-metrics {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
     gap: var(--spacing-sm);
     margin-top: var(--spacing-sm);
     margin-bottom: calc(var(--spacing-md) + 10px);
@@ -507,6 +561,10 @@
 
 .blue-fill {
     background-color: #2196F3;
+}
+
+.teal-fill {
+    background-color: #14b8a6;
 }
 
 .track-value {
