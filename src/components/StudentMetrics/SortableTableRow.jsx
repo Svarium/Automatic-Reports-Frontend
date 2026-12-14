@@ -49,12 +49,14 @@ const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGro
     const vitalityValue = group.metrics[`digital_vitality_${vitalityTimeWindow}_percent`];
     const progressValue = group.metrics[`recent_progress_${progressTimeWindow}_percent`];
     const parsedMandatoryClasses = parseClassesRatio(group.metrics.mandatory_classes_completion_percent);
+    const parsedTotalClasses = parseClassesRatio(group.metrics.classes_completion_percent);
     const formattedEnrollmentDate = formatReferenceDate(group.metrics.enrollment_reference_date, locale);
     const avgWeeks = group.metrics.avg_weeks_enrolled;
     const hasEnrollmentMeta = showGroupEnrollmentContext && (formattedEnrollmentDate || (avgWeeks !== null && avgWeeks !== undefined));
     const weeklyPace = group.metrics.mandatory_classes_pace_percent_per_week;
     const hasWeeklyPace = showGroupWeeklyPace && weeklyPace !== null && weeklyPace !== undefined;
     const showMandatoryClassesBar = showGroupMandatoryClasses && parsedMandatoryClasses !== null;
+    const showTotalClassesBar = showGroupTotalClasses && parsedTotalClasses !== null;
     const studentsLabel = group.students_count === 1
         ? t('students.studentCount', { count: group.students_count })
         : t('students.studentsCount', { count: group.students_count });
@@ -121,17 +123,12 @@ const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGro
                 />
             </td>
             {showClassesCol && (
-                <td className="td-metric" style={{ minWidth: '170px' }}>
+                <td className="td-metric" style={{ minWidth: '175px' }}>
                     <div className="table-dual-progress">
-                        {showGroupTotalClasses && (
-                            <div style={{ display: 'flex', justifyContent: 'center' }}>
-                                {renderStylizedMetric(group.metrics.classes_completion_percent)}
-                            </div>
-                        )}
                         {showMandatoryClassesBar && (
                             <div className="table-progress-track">
                                 <div className="table-track-header">
-                                    <span className="table-track-label">{t('students.mandatoryClasses')}</span>
+                                    <span className="table-track-label">{t('students.mandatoryClassesShort')}</span>
                                     <span className="table-track-value">
                                         {t('courses.mandatoryClassesRatio', {
                                             current: parsedMandatoryClasses.current,
@@ -144,6 +141,26 @@ const SortableTableRow = ({ group, toggleFeedback, renderStylizedMetric, showGro
                                     <div
                                         className="table-progress-bar-fill teal-fill"
                                         style={{ width: `${parsedMandatoryClasses.percent}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+                        )}
+                        {showTotalClassesBar && (
+                            <div className="table-progress-track">
+                                <div className="table-track-header">
+                                    <span className="table-track-label">{t('students.totalClassesShort')}</span>
+                                    <span className="table-track-value">
+                                        {t('courses.mandatoryClassesRatio', {
+                                            current: parsedTotalClasses.current,
+                                            total: parsedTotalClasses.total,
+                                            percent: parsedTotalClasses.percentFormatted,
+                                        })}
+                                    </span>
+                                </div>
+                                <div className="table-progress-bar-container">
+                                    <div
+                                        className="table-progress-bar-fill sky-fill"
+                                        style={{ width: `${parsedTotalClasses.percent}%` }}
                                     ></div>
                                 </div>
                             </div>

@@ -231,17 +231,13 @@ const PDFTemplate = ({ contentRef }) => {
                     : null;
                 const total = parseCoursesStr(group.metrics.courses_completion_percent);
                 const mandatoryClasses = parseClassesRatio(group.metrics.mandatory_classes_completion_percent);
+                const totalClasses = parseClassesRatio(group.metrics.classes_completion_percent);
                 const groupEnrollDate = formatReferenceDate(group.metrics.enrollment_reference_date, locale);
                 const groupWeeks = group.metrics.avg_weeks_enrolled;
                 const showGroupEnroll = showGroupEnrollmentContext && (groupEnrollDate || (groupWeeks !== null && groupWeeks !== undefined));
                 const groupPace = group.metrics.mandatory_classes_pace_percent_per_week;
                 const showGroupPace = showGroupWeeklyPace && groupPace !== null && groupPace !== undefined;
                 const quickMetricItems = [
-                    showGroupTotalClasses && {
-                        key: 'classes',
-                        label: t('students.completedClasses'),
-                        value: formatClassMetric(group.metrics.classes_completion_percent),
-                    },
                     showGroupPace && {
                         key: 'pace',
                         label: t('students.weeklyPaceShort'),
@@ -260,8 +256,10 @@ const PDFTemplate = ({ contentRef }) => {
                     },
                 ].filter(Boolean);
                 const showMandatoryClassesBar = showGroupMandatoryClasses && mandatoryClasses !== null;
+                const showTotalClassesBar = showGroupTotalClasses && totalClasses !== null;
+                const showClassesBlock = showMandatoryClassesBar || showTotalClassesBar;
                 const showCoursesBlock = mandatory !== null && (showGroupMandatoryCourses || showGroupTotalCourses);
-                const showBarsBlock = showMandatoryClassesBar || showCoursesBlock;
+                const showBarsBlock = showClassesBlock || showCoursesBlock;
 
                 return (
                     <div key={index} style={{ border: `1px solid ${color}`, borderLeft: `5px solid ${color}`, borderRadius: '8px', padding: '10px', pageBreakInside: 'avoid' }}>
@@ -297,42 +295,69 @@ const PDFTemplate = ({ contentRef }) => {
                             </div>
                         )}
                         {showBarsBlock && (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                                {showMandatoryClassesBar && (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <div style={{ width: '64px', fontSize: '7.5px', color: '#0f766e', fontWeight: 'bold' }}>{t('students.mandatoryClasses')}</div>
-                                        <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
-                                            <div style={{ width: `${mandatoryClasses.percent}%`, height: '100%', backgroundColor: '#14b8a6' }} />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                {showClassesBlock && (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <div style={{ fontSize: '7.5px', fontWeight: '800', color: '#333', borderBottom: '1px solid #eee', paddingBottom: '2px' }}>
+                                            {t('students.classProgress')}
                                         </div>
-                                        <div style={{ fontSize: '8px', fontWeight: 'bold' }}>
-                                            {t('courses.mandatoryClassesRatio', {
-                                                current: mandatoryClasses.current,
-                                                total: mandatoryClasses.total,
-                                                percent: mandatoryClasses.percentFormatted,
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
-                                {showCoursesBlock && showGroupMandatoryCourses && (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <div style={{ width: showMandatoryClassesBar ? '64px' : '58px', fontSize: '7.5px', color: '#666', fontWeight: 'bold' }}>{t('students.mandatory')}</div>
-                                        <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
-                                            <div style={{ width: `${mandatory.percent}%`, height: '100%', backgroundColor: '#00cc7e' }} />
-                                        </div>
-                                        <div style={{ fontSize: '8px', fontWeight: 'bold' }}>{mandatory.label}</div>
-                                    </div>
-                                )}
-                                {showCoursesBlock && showGroupTotalCourses && (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <div style={{ width: showMandatoryClassesBar ? '64px' : (showGroupMandatoryCourses ? '58px' : '75px'), fontSize: '7.5px', color: '#666', fontWeight: 'bold' }}>{t('students.totalCourses')}</div>
-                                        <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
-                                            <div style={{ width: `${total.percent}%`, height: '100%', backgroundColor: '#2196F3' }} />
-                                        </div>
-                                        <div style={{ fontSize: '8px', fontWeight: 'bold' }}>{total.label}</div>
+                                        {showMandatoryClassesBar && (
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <div style={{ width: '64px', fontSize: '7.5px', color: '#0f766e', fontWeight: 'bold' }}>{t('students.mandatoryClassesShort')}</div>
+                                                <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
+                                                    <div style={{ width: `${mandatoryClasses.percent}%`, height: '100%', backgroundColor: '#14b8a6' }} />
+                                                </div>
+                                                <div style={{ fontSize: '8px', fontWeight: 'bold' }}>
+                                                    {t('courses.mandatoryClassesRatio', {
+                                                        current: mandatoryClasses.current,
+                                                        total: mandatoryClasses.total,
+                                                        percent: mandatoryClasses.percentFormatted,
+                                                    })}
+                                                </div>
+                                            </div>
+                                        )}
+                                        {showTotalClassesBar && (
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <div style={{ width: '64px', fontSize: '7.5px', color: '#0369a1', fontWeight: 'bold' }}>{t('students.totalClassesShort')}</div>
+                                                <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
+                                                    <div style={{ width: `${totalClasses.percent}%`, height: '100%', backgroundColor: '#0ea5e9' }} />
+                                                </div>
+                                                <div style={{ fontSize: '8px', fontWeight: 'bold' }}>
+                                                    {t('courses.mandatoryClassesRatio', {
+                                                        current: totalClasses.current,
+                                                        total: totalClasses.total,
+                                                        percent: totalClasses.percentFormatted,
+                                                    })}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                                 {showCoursesBlock && (
-                                    <div style={{ fontSize: '6px', color: '#888', fontStyle: 'italic' }}>{t('students.totalCoursesNote')}</div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: showClassesBlock ? '4px' : '0' }}>
+                                        <div style={{ fontSize: '7.5px', fontWeight: '800', color: '#333', borderBottom: '1px solid #eee', paddingBottom: '2px' }}>
+                                            {t('students.courseProgress')}
+                                        </div>
+                                        {showGroupMandatoryCourses && (
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <div style={{ width: '64px', fontSize: '7.5px', color: '#666', fontWeight: 'bold' }}>{t('students.mandatory')}</div>
+                                                <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
+                                                    <div style={{ width: `${mandatory.percent}%`, height: '100%', backgroundColor: '#00cc7e' }} />
+                                                </div>
+                                                <div style={{ fontSize: '8px', fontWeight: 'bold' }}>{mandatory.label}</div>
+                                            </div>
+                                        )}
+                                        {showGroupTotalCourses && (
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <div style={{ width: '64px', fontSize: '7.5px', color: '#666', fontWeight: 'bold' }}>{t('students.totalCourses')}</div>
+                                                <div style={{ flex: 1, height: '6px', backgroundColor: '#eee', borderRadius: '3px', overflow: 'hidden' }}>
+                                                    <div style={{ width: `${total.percent}%`, height: '100%', backgroundColor: '#2196F3' }} />
+                                                </div>
+                                                <div style={{ fontSize: '8px', fontWeight: 'bold' }}>{total.label}</div>
+                                            </div>
+                                        )}
+                                        <div style={{ fontSize: '6px', color: '#888', fontStyle: 'italic' }}>{t('students.totalCoursesNote')}</div>
+                                    </div>
                                 )}
                                 {showGroupPace && (
                                     <div style={{ fontSize: '6px', color: '#64748b', fontStyle: 'italic' }}>{t('students.weeklyPaceNote')}</div>
@@ -380,12 +405,14 @@ const PDFTemplate = ({ contentRef }) => {
                             : null;
                         const total = parseCoursesStr(group.metrics.courses_completion_percent);
                         const mandatoryClasses = parseClassesRatio(group.metrics.mandatory_classes_completion_percent);
+                        const totalClasses = parseClassesRatio(group.metrics.classes_completion_percent);
                         const groupEnrollDate = formatReferenceDate(group.metrics.enrollment_reference_date, locale);
                         const groupWeeks = group.metrics.avg_weeks_enrolled;
                         const showGroupEnroll = showGroupEnrollmentContext && (groupEnrollDate || (groupWeeks !== null && groupWeeks !== undefined));
                         const groupPace = group.metrics.mandatory_classes_pace_percent_per_week;
                         const showGroupPace = showGroupWeeklyPace && groupPace !== null && groupPace !== undefined;
                         const showMandatoryClassesBar = showGroupMandatoryClasses && mandatoryClasses !== null;
+                        const showTotalClassesBar = showGroupTotalClasses && totalClasses !== null;
 
                         return (
                             <tr key={index} style={{ borderBottom: '1px solid #f0f0f0', pageBreakInside: 'avoid' }}>
@@ -412,15 +439,10 @@ const PDFTemplate = ({ contentRef }) => {
                                 {showClassesCol && (
                                     <td style={{ padding: '6px 4px', textAlign: 'left' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                            {showGroupTotalClasses && (
-                                                <div style={{ fontWeight: '700', fontSize: '7.8px', color: '#111' }}>
-                                                    {formatClassMetric(group.metrics.classes_completion_percent)}
-                                                </div>
-                                            )}
                                             {showMandatoryClassesBar && (
                                                 <div>
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '4px' }}>
-                                                        <div style={{ fontSize: '7px', color: '#0f766e', fontWeight: 'bold' }}>{t('students.mandatoryClasses')}</div>
+                                                        <div style={{ fontSize: '7px', color: '#0f766e', fontWeight: 'bold' }}>{t('students.mandatoryClassesShort')}</div>
                                                         <div style={{ fontSize: '7px', fontWeight: 'bold' }}>
                                                             {t('courses.mandatoryClassesRatio', {
                                                                 current: mandatoryClasses.current,
@@ -431,6 +453,23 @@ const PDFTemplate = ({ contentRef }) => {
                                                     </div>
                                                     <div style={{ width: '100%', height: '5px', backgroundColor: '#eee', borderRadius: '2.5px', overflow: 'hidden' }}>
                                                         <div style={{ width: `${mandatoryClasses.percent}%`, height: '100%', backgroundColor: '#14b8a6' }} />
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {showTotalClassesBar && (
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '4px' }}>
+                                                        <div style={{ fontSize: '7px', color: '#0369a1', fontWeight: 'bold' }}>{t('students.totalClassesShort')}</div>
+                                                        <div style={{ fontSize: '7px', fontWeight: 'bold' }}>
+                                                            {t('courses.mandatoryClassesRatio', {
+                                                                current: totalClasses.current,
+                                                                total: totalClasses.total,
+                                                                percent: totalClasses.percentFormatted,
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ width: '100%', height: '5px', backgroundColor: '#eee', borderRadius: '2.5px', overflow: 'hidden' }}>
+                                                        <div style={{ width: `${totalClasses.percent}%`, height: '100%', backgroundColor: '#0ea5e9' }} />
                                                     </div>
                                                 </div>
                                             )}
