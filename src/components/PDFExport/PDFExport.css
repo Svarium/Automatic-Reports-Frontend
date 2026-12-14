@@ -1,6 +1,11 @@
 .pdf-export-container {
     margin: var(--spacing-xl) 0;
     text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
 .export-button {
@@ -21,6 +26,18 @@
     transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
     background-color: #333333;
+}
+
+.export-button-md {
+    background-color: transparent;
+    color: var(--text-color);
+    border: 2px solid #4a5568;
+}
+
+.export-button-md:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: #14b8a6;
+    color: #14b8a6;
 }
 
 .export-button:active {

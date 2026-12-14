@@ -38,6 +38,32 @@
     margin-top: var(--spacing-xs);
 }
 
+.teacher-stat-semaphore {
+    display: inline-block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    margin: 6px 0 4px;
+    color: #fff;
+    background-color: #4a5568;
+}
+
+.teacher-stat-semaphore.green {
+    background-color: var(--semaphore-green);
+    color: #0b2e1e;
+}
+
+.teacher-stat-semaphore.yellow {
+    background-color: var(--semaphore-yellow);
+    color: #3d2c00;
+}
+
+.teacher-stat-semaphore.red {
+    background-color: var(--semaphore-red);
+    color: #fff;
+}
+
 .teachers-list {
     margin-top: var(--spacing-lg);
     display: grid;
@@ -52,10 +78,23 @@
     padding: var(--spacing-md) var(--spacing-lg);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     border: 1px solid #e2e8f0;
+    border-left: 6px solid #9e9e9e;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+}
+
+.teacher-list-item.semaphore-green {
+    border-left-color: var(--semaphore-green);
+}
+
+.teacher-list-item.semaphore-yellow {
+    border-left-color: var(--semaphore-yellow);
+}
+
+.teacher-list-item.semaphore-red {
+    border-left-color: var(--semaphore-red);
 }
 
 .teacher-list-item:hover {

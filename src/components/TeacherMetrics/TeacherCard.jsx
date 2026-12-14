@@ -1,17 +1,22 @@
 import Swal from 'sweetalert2';
 import { useReport } from '../../context/ReportContext';
+import SemaphoreSelector from '../SemaphoreSelector/SemaphoreSelector';
 import { COMMUNICATION_OPTIONS, normalizeCommunicationKey } from '../../utils/constants';
 import './TeacherMetrics.css';
 
 const TeacherCard = ({ teacher }) => {
     const {
         teacherSettings,
+        teacherSemaphores,
+        setSemaphoreForTeacher,
         updateTeacherSettings,
         deleteTeacher,
         deletePld,
         togglePldCertification,
         t,
     } = useReport();
+
+    const currentSemaphore = teacherSemaphores[teacher.name] || 'gray';
 
     const rawSettings = teacherSettings[teacher.name] || {
         teaching: true,
@@ -76,7 +81,7 @@ const TeacherCard = ({ teacher }) => {
     const activePlds = teacher.plds.filter(item => !settings.deletedPlds.includes(item.certification_name));
 
     return (
-        <div className={`teacher-list-item ${!settings.teaching ? 'not-teaching' : ''}`}>
+        <div className={`teacher-list-item semaphore-${currentSemaphore} ${!settings.teaching ? 'not-teaching' : ''}`}>
             <div className="teacher-item-header">
                 <div className="teacher-main-info">
                     <h4 className="teacher-name-list">{teacher.name}</h4>
@@ -114,6 +119,11 @@ const TeacherCard = ({ teacher }) => {
             </div>
 
             <div className="teacher-controls-footer">
+                <SemaphoreSelector
+                    routeName={teacher.name}
+                    currentColor={currentSemaphore}
+                    onSelect={(color) => setSemaphoreForTeacher(teacher.name, color)}
+                />
                 <span className="footer-label">{t('teachers.communication')}</span>
                 <div className="comm-options">
                     {COMMUNICATION_OPTIONS.map((status) => (

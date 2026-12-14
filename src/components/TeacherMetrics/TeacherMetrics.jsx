@@ -4,7 +4,7 @@ import TeacherCard from './TeacherCard';
 import './TeacherMetrics.css';
 
 const TeacherMetrics = () => {
-    const { reportData, teacherSettings, teacherMetrics, t } = useReport();
+    const { reportData, teacherSettings, teacherMetrics, generalTeacherSemaphore, t } = useReport();
 
     if (!reportData || !reportData.teachers_pld) return null;
 
@@ -33,6 +33,12 @@ const TeacherMetrics = () => {
                             {teacherMetrics.certificationRate === 100 ? '100' : teacherMetrics.certificationRate.toFixed(1)}%
                         </span>
                         <span className="teacher-stat-label">{t('teachers.certificationRate')}</span>
+                    </div>
+                    <div className="teacher-stat-card">
+                        <span className={`teacher-stat-semaphore ${generalTeacherSemaphore}`}>
+                            {t(`semaphores.${generalTeacherSemaphore}`)}
+                        </span>
+                        <span className="teacher-stat-label">{t('teachers.generalStatus')}</span>
                     </div>
                 </div>
 

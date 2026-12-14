@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { uploadReport as uploadReportAPI } from '../services/api';
-import { calculateGeneralSemaphore } from '../utils/semaphoreLogic';
+import { calculateGeneralSemaphore, hasRedSemaphore } from '../utils/semaphoreLogic';
 import { getLocale, translate } from '../i18n/translations';
 
 const ReportContext = createContext();
@@ -23,6 +23,7 @@ export const ReportProvider = ({ children }) => {
     // Estado manual del mentor
     const [semaphores, setSemaphores] = useState({});
     const [generalSemaphore, setGeneralSemaphore] = useState('gray');
+    const [teacherSemaphores, setTeacherSemaphores] = useState({});
     const [studentObservations, setStudentObservations] = useState('');
     const [teacherObservations, setTeacherObservations] = useState('');
     const [scheduledMentorings, setScheduledMentorings] = useState(0);
@@ -117,6 +118,24 @@ export const ReportProvider = ({ children }) => {
         };
     }, [reportData, teacherSettings]);
 
+    const { generalTeacherSemaphore, hasTeacherRedWarning } = useMemo(() => {
+        if (!reportData || !reportData.teachers_pld || !reportData.teachers_pld.teachers) {
+            return { generalTeacherSemaphore: 'gray', hasTeacherRedWarning: false };
+        }
+
+        const activeTeacherSemaphores = {};
+        reportData.teachers_pld.teachers.forEach(teacher => {
+            if (!teacherSettings[teacher.name]?.isDeleted) {
+                activeTeacherSemaphores[teacher.name] = teacherSemaphores[teacher.name] || 'gray';
+            }
+        });
+
+        return {
+            generalTeacherSemaphore: calculateGeneralSemaphore(activeTeacherSemaphores),
+            hasTeacherRedWarning: hasRedSemaphore(activeTeacherSemaphores),
+        };
+    }, [reportData, teacherSettings, teacherSemaphores]);
+
     /**
      * Sube un archivo y obtiene el análisis del backend
      */
@@ -156,6 +175,7 @@ export const ReportProvider = ({ children }) => {
             // Inicializar docentes de forma independiente
             if (hasTeachers) {
                 const initialSettings = {};
+                const initialTeacherSemaphores = {};
                 data.teachers_pld.teachers.forEach(t => {
                     initialSettings[t.name] = {
                         teaching: true,
@@ -163,10 +183,13 @@ export const ReportProvider = ({ children }) => {
                         deletedPlds: [],
                         isDeleted: false
                     };
+                    initialTeacherSemaphores[t.name] = 'gray';
                 });
                 setTeacherSettings(initialSettings);
+                setTeacherSemaphores(initialTeacherSemaphores);
             } else {
                 setTeacherSettings({});
+                setTeacherSemaphores({});
             }
 
         } catch (err) {
@@ -183,6 +206,13 @@ export const ReportProvider = ({ children }) => {
         setSemaphores(prev => ({
             ...prev,
             [routeName]: color
+        }));
+    };
+
+    const setSemaphoreForTeacher = (teacherName, color) => {
+        setTeacherSemaphores(prev => ({
+            ...prev,
+            [teacherName]: color
         }));
     };
 
@@ -321,6 +351,7 @@ export const ReportProvider = ({ children }) => {
         setError(null);
         setSemaphores({});
         setGeneralSemaphore('gray');
+        setTeacherSemaphores({});
         setStudentObservations('');
         setTeacherObservations('');
         setScheduledMentorings(0);
@@ -413,6 +444,9 @@ export const ReportProvider = ({ children }) => {
         error,
         semaphores,
         generalSemaphore,
+        teacherSemaphores,
+        generalTeacherSemaphore,
+        hasTeacherRedWarning,
         studentObservations,
         teacherObservations,
         scheduledMentorings,
@@ -432,6 +466,7 @@ export const ReportProvider = ({ children }) => {
         // Acciones
         uploadFile,
         setSemaphoreForRoute,
+        setSemaphoreForTeacher,
         updateStudentObservations,
         updateTeacherObservations,
         updateTeacherSettings,

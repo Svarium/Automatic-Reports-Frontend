@@ -1,13 +1,17 @@
 import { useReport } from '../../context/ReportContext';
 import './SemaphoreSelector.css';
 
-const SemaphoreSelector = ({ routeName, currentColor }) => {
+const SemaphoreSelector = ({ routeName, currentColor, onSelect }) => {
     const { setSemaphoreForRoute, t } = useReport();
 
     const colors = ['green', 'yellow', 'red'];
 
     const handleSelect = (color) => {
-        setSemaphoreForRoute(routeName, color);
+        if (onSelect) {
+            onSelect(color);
+        } else {
+            setSemaphoreForRoute(routeName, color);
+        }
     };
 
     return (

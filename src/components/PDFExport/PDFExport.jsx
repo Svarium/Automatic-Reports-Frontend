@@ -4,10 +4,34 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import Swal from 'sweetalert2';
 import PDFTemplate from './PDFTemplate';
+import { buildReportMarkdown } from '../../utils/markdownExporter';
 import './PDFExport.css';
 
 const PDFExport = () => {
-    const { reportData, validateReport, setSchoolName, setMentorName, t } = useReport();
+    const {
+        reportData,
+        validateReport,
+        setSchoolName,
+        setMentorName,
+        includeStudents,
+        includeTeachers,
+        generalSemaphore,
+        generalTeacherSemaphore,
+        hasRedWarning,
+        hasTeacherRedWarning,
+        semaphores,
+        teacherSemaphores,
+        groupFeedback,
+        teacherSettings,
+        teacherMetrics,
+        studentObservations,
+        teacherObservations,
+        scheduledMentorings,
+        completedMentorings,
+        mentorName,
+        locale,
+        t,
+    } = useReport();
     const [generating, setGenerating] = useState(false);
     const pdfContentRef = useRef(null);
 
@@ -132,6 +156,52 @@ const PDFExport = () => {
         }
     };
 
+    const handleExportMarkdown = () => {
+        if (!reportData) return;
+
+        const markdownContent = buildReportMarkdown({
+            reportData,
+            includeStudents,
+            includeTeachers,
+            generalSemaphore,
+            generalTeacherSemaphore,
+            hasRedWarning,
+            hasTeacherRedWarning,
+            semaphores,
+            teacherSemaphores,
+            groupFeedback,
+            teacherSettings,
+            teacherMetrics,
+            studentObservations,
+            teacherObservations,
+            scheduledMentorings,
+            completedMentorings,
+            mentorName,
+            locale,
+            t,
+        });
+
+        const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const schoolNameSafe = reportData.school.id.replace(/[^a-z0-9]/gi, '_');
+        const date = new Date().toISOString().split('T')[0];
+        link.href = url;
+        link.download = `${t('pdf.filePrefix')}_${schoolNameSafe}_${date}.md`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        Swal.fire({
+            icon: 'success',
+            title: t('markdown.successTitle'),
+            text: t('markdown.successText'),
+            timer: 2500,
+            showConfirmButton: false
+        });
+    };
+
     return (
         <>
             <div className="pdf-export-container">
@@ -141,6 +211,13 @@ const PDFExport = () => {
                     disabled={generating || !reportData}
                 >
                     {generating ? t('pdf.processing') : t('pdf.generate')}
+                </button>
+                <button
+                    className="export-button export-button-md"
+                    onClick={handleExportMarkdown}
+                    disabled={!reportData}
+                >
+                    {t('markdown.exportButton')}
                 </button>
             </div>
 
