@@ -24,20 +24,20 @@ const dictionaries = {
                     <p>Esta herramienta automatiza la creación de reportes ejecutivos a partir de los datos crudos.</p>
                     
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">1. Carga de Datos 📂</h4>
-                    <p style="margin: 0;">Subí tu archivo <strong>.csv</strong> o <strong>.xlsx</strong>. El sistema procesará las métricas automáticamente y detectará si hay información de alumnos, docentes o ambos.</p>
+                    <p style="margin: 0;">Elegí el idioma del reporte y subí tu archivo <strong>.csv</strong> o <strong>.xlsx</strong>. El sistema procesará las métricas automáticamente y detectará si hay información de alumnos, docentes o ambos.</p>
 
-                    <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">2. Configuración Dinámica ⚙️</h4>
-                    <p style="margin: 0;">Elegí incluir o excluir las secciones de <strong>Alumnos</strong> o <strong>Docentes</strong> del reporte general.</p>
+                    <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">2. Configuración Dinámica del Colegio ⚙️</h4>
+                    <p style="margin: 0;">Elegí incluir o excluir las secciones de <strong>Alumnos</strong> o <strong>Docentes</strong>, y personalizá el <strong>Resumen General</strong> activando solo los indicadores que necesites mostrar (<em>Cursos Obligatorios</em>, <em>Clases Obligatorias</em>, <em>Actividad y Ritmo</em>, <em>Vitalidad Digital</em> y <em>Progreso Reciente</em>) para adaptar el informe a cada institución.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">3. Gestión de Alumnos y Semáforos 🚦</h4>
-                    <p style="margin: 0;">Revisá los grupos en vista de <strong>Cards</strong> o <strong>Tabla</strong>, ordenalos arrastrándolos, y asignales un estado. Si elegís estado <span style="color: #ffd148; font-weight: bold;">Amarillo</span> o <span style="color: #ff8d7a; font-weight: bold;">Rojo</span>, es obligatorio seleccionar los motivos (feedback).</p>
-                    <p style="margin: 5px 0 0 0;">Además, podés seleccionar si querés mostrar u ocultar la información de <strong>Cursos Obligatorios</strong>, y podés cambiar las ventanas de tiempo de <strong>Vitalidad Digital</strong> y <strong>Progreso Reciente</strong> entre 15 o 30 días según lo necesites.</p>
+                    <p style="margin: 0;">Revisá los grupos en vista de <strong>Cards</strong> o <strong>Tabla</strong>, ordenalos arrastrándolos y asignales un estado. Si elegís <span style="color: #ffd148; font-weight: bold;">Amarillo</span> o <span style="color: #ff8d7a; font-weight: bold;">Rojo</span>, es obligatorio seleccionar los motivos (feedback).</p>
+                    <p style="margin: 5px 0 0 0;">Además, podés elegir qué métricas mostrar por grupo (<em>Inicio y Semanas</em>, <em>Clases Totales</em>, <em>Clases Obligatorias</em>, <em>Ritmo Semanal</em>, <em>Vitalidad Digital</em>, <em>Progreso Reciente</em>, <em>Cursos Totales</em> y <em>Cursos Obligatorios</em>), dejando como mínimo el semáforo, y cambiar las ventanas de tiempo entre <strong>15 o 30 días</strong>.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">4. Gestión de Docentes PLD 👩‍🏫</h4>
                     <p style="margin: 0;">Editá el estado de certificación manualmente, indicá su nivel de comunicación y registrá mentorías. Podés excluir docentes o certificaciones específicas del reporte final.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">5. Observaciones y Exportación 📄</h4>
-                    <p style="margin: 0;">Completá las observaciones de cada área para dar contexto. Al generar el PDF, este respetará exactamente la configuración visible en pantalla y el idioma seleccionado de forma profesional.</p>
+                    <p style="margin: 0;">Completá las observaciones de cada área para dar contexto. Al generar el PDF, este respetará exactamente la vista elegida (Cards o Tabla), los indicadores activos y el idioma seleccionado.</p>
                 </div>
             `
         },
@@ -258,20 +258,20 @@ const dictionaries = {
                     <p>This tool automates the creation of executive reports from raw data.</p>
                     
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">1. Data Upload 📂</h4>
-                    <p style="margin: 0;">Upload your <strong>.csv</strong> or <strong>.xlsx</strong> file. The system will automatically process the metrics and detect if there is student, teacher, or both information.</p>
+                    <p style="margin: 0;">Choose the report language and upload your <strong>.csv</strong> or <strong>.xlsx</strong> file. The system will automatically process the metrics and detect student, teacher, or both datasets.</p>
 
-                    <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">2. Dynamic Configuration ⚙️</h4>
-                    <p style="margin: 0;">Choose to include or exclude the <strong>Students</strong> or <strong>Teachers</strong> sections from the general report.</p>
+                    <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">2. Dynamic School Configuration ⚙️</h4>
+                    <p style="margin: 0;">Choose to include or exclude the <strong>Students</strong> or <strong>Teachers</strong> sections, and customize the <strong>General Summary</strong> by toggling only the indicators you want to show (<em>Mandatory Courses</em>, <em>Mandatory Classes</em>, <em>Activity & Pace</em>, <em>Digital Vitality</em>, and <em>Recent Progress</em>) to tailor the report to each institution.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">3. Students Management & Semaphores 🚦</h4>
-                    <p style="margin: 0;">Review the groups in <strong>Cards</strong> or <strong>Table</strong> view, order them by dragging, and assign them a status. If you choose <span style="color: #ffd148; font-weight: bold;">Yellow</span> or <span style="color: #ff8d7a; font-weight: bold;">Red</span> status, selecting reasons (feedback) is mandatory.</p>
-                    <p style="margin: 5px 0 0 0;">Additionally, you can choose whether to show or hide the <strong>Mandatory Courses</strong> information, and you can switch the time windows for <strong>Digital Vitality</strong> and <strong>Recent Progress</strong> between 15 or 30 days as needed.</p>
+                    <p style="margin: 0;">Review the groups in <strong>Cards</strong> or <strong>Table</strong> view, order them by dragging, and assign them a status. If you choose <span style="color: #ffd148; font-weight: bold;">Yellow</span> or <span style="color: #ff8d7a; font-weight: bold;">Red</span>, selecting reasons (feedback) is mandatory.</p>
+                    <p style="margin: 5px 0 0 0;">You can also choose which metrics to display per group (<em>Start & Weeks</em>, <em>Total Classes</em>, <em>Mandatory Classes</em>, <em>Weekly Pace</em>, <em>Digital Vitality</em>, <em>Recent Progress</em>, <em>Total Courses</em>, and <em>Mandatory Courses</em>), keeping at least the semaphore, and switch time windows between <strong>15 or 30 days</strong>.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">4. PLD Teachers Management 👩‍🏫</h4>
                     <p style="margin: 0;">Edit the certification status manually, indicate their communication level, and register mentorings. You can exclude specific teachers or certifications from the final report.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">5. Observations and Export 📄</h4>
-                    <p style="margin: 0;">Complete the observations for each area to provide context. When generating the PDF, it will accurately respect the configuration visible on screen and the selected language in a professional format.</p>
+                    <p style="margin: 0;">Complete the observations for each area to provide context. When generating the PDF, it will accurately reflect the selected view (Cards or Table), active indicators, and chosen language.</p>
                 </div>
             `
         },
@@ -492,20 +492,20 @@ const dictionaries = {
                     <p>Esta ferramenta automatiza a criação de relatórios executivos a partir de dados brutos.</p>
                     
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">1. Carregamento de Dados 📂</h4>
-                    <p style="margin: 0;">Faça upload do seu arquivo <strong>.csv</strong> ou <strong>.xlsx</strong>. O sistema processará as métricas automaticamente e detectará se há informações de alunos, professores ou ambos.</p>
+                    <p style="margin: 0;">Escolha o idioma do relatório e faça upload do seu arquivo <strong>.csv</strong> ou <strong>.xlsx</strong>. O sistema processará as métricas automaticamente e detectará informações de alunos, professores ou ambos.</p>
 
-                    <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">2. Configuração Dinâmica ⚙️</h4>
-                    <p style="margin: 0;">Escolha incluir ou excluir as seções de <strong>Alunos</strong> ou <strong>Professores</strong> do relatório geral.</p>
+                    <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">2. Configuração Dinâmica da Escola ⚙️</h4>
+                    <p style="margin: 0;">Escolha incluir ou excluir as seções de <strong>Alunos</strong> ou <strong>Professores</strong>, e personalize o <strong>Resumo Geral</strong> ativando apenas os indicadores que deseja exibir (<em>Cursos Obrigatórios</em>, <em>Aulas Obrigatórias</em>, <em>Atividade e Ritmo</em>, <em>Vitalidade Digital</em> e <em>Progresso Recente</em>) para adaptar o relatório a cada instituição.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">3. Gestão de Alunos e Semáforos 🚦</h4>
-                    <p style="margin: 0;">Revise os grupos na exibição de <strong>Cards</strong> ou <strong>Tabela</strong>, ordene-os arrastando e atribua um status. Se escolher o status <span style="color: #ffd148; font-weight: bold;">Amarelo</span> ou <span style="color: #ff8d7a; font-weight: bold;">Vermelho</span>, selecionar os motivos (feedback) é obrigatório.</p>
-                    <p style="margin: 5px 0 0 0;">Além disso, você pode selecionar se deseja mostrar ou ocultar as informações de <strong>Cursos Obrigatórios</strong> e pode alterar as janelas de tempo de <strong>Vitalidade Digital</strong> e <strong>Progresso Recente</strong> entre 15 ou 30 dias conforme sua necessidade.</p>
+                    <p style="margin: 0;">Revise os grupos na exibição de <strong>Cards</strong> ou <strong>Tabela</strong>, ordene-os arrastando e atribua um status. Se escolher <span style="color: #ffd148; font-weight: bold;">Amarelo</span> ou <span style="color: #ff8d7a; font-weight: bold;">Vermelho</span>, selecionar os motivos (feedback) é obrigatório.</p>
+                    <p style="margin: 5px 0 0 0;">Além disso, você pode escolher quais métricas mostrar por grupo (<em>Início e Semanas</em>, <em>Aulas Totais</em>, <em>Aulas Obrigatórias</em>, <em>Ritmo Semanal</em>, <em>Vitalidade Digital</em>, <em>Progresso Recente</em>, <em>Cursos Totais</em> e <em>Cursos Obrigatórios</em>), mantendo no mínimo o semáforo, e alternar as janelas de tempo entre <strong>15 ou 30 dias</strong>.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">4. Gestão de Professores PLD 👩‍🏫</h4>
                     <p style="margin: 0;">Edite o status de certificação manualmente, indique seu nível de comunicação e registre mentorias. Você pode excluir professores ou certificações específicas do relatório final.</p>
 
                     <h4 style="color: #2196F3; margin-top: 15px; margin-bottom: 5px;">5. Observações e Exportação 📄</h4>
-                    <p style="margin: 0;">Preencha as observações de cada área para fornecer contexto. Ao gerar o PDF, ele respeitará exatamente a configuração visível na tela e o idioma selecionado de forma profissional.</p>
+                    <p style="margin: 0;">Preencha as observações de cada área para fornecer contexto. Ao gerar o PDF, ele respeitará exatamente a visualização escolhida (Cards ou Tabela), os indicadores ativos e o idioma selecionado.</p>
                 </div>
             `
         },

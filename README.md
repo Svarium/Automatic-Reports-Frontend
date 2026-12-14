@@ -31,7 +31,7 @@ Frontend web para generar reportes ejecutivos educativos a partir de datos expor
 
 ### Idiomas
 
-- Selector de idioma del reporte.
+- Selector de idioma disponible tanto en la pantalla inicial de carga (incluyendo la guia rapida de uso) como en el reporte montado.
 - Idiomas disponibles: espanol, ingles y portugues.
 - Traducciones centralizadas en `src/i18n/translations.js`.
 - Banners localizados por idioma desde `src/i18n/assets.js`.
@@ -46,21 +46,24 @@ Frontend web para generar reportes ejecutivos educativos a partir de datos expor
 
 ### Metricas de alumnos
 
-- Resumen general con graficos tipo doughnut configurables de forma independiente.
+- Resumen general altamente configurable de forma independiente:
+  - 4 graficos tipo doughnut: **Cursos Obligatorios**, **Clases Obligatorias**, **Vitalidad Digital** y **Progreso Reciente**.
+  - Franja de **Actividad y Ritmo de Avance**: fecha de inicio de trabajo en plataforma (mediana), semanas desde el inicio y ritmo semanal promedio en clases obligatorias.
 - Vista de grupos en formato cards o tabla.
 - Reordenamiento de grupos por drag and drop.
 - Semaforo individual por grupo: verde, amarillo, rojo o gris.
 - Calculo automatico del semaforo general del colegio.
 - Feedback obligatorio para grupos en amarillo o rojo.
 - Observaciones generales de alumnos.
-- Configuracion de metricas visibles:
-  - Tasa de cursos obligatorios en el resumen general.
-  - Vitalidad digital en el resumen general.
-  - Progreso reciente en el resumen general.
-  - Detalle de cursos obligatorios por grupo.
-  - Vitalidad digital con ventana de 15 o 30 dias.
-  - Progreso reciente con ventana de 15 o 30 dias.
-- Los tres indicadores generales de alumnos se muestran por defecto y pueden ocultarse uno por uno.
+- Configuracion granular de metricas visibles por grupo (con el semaforo como minimo visible):
+  - **Inicio y Semanas** (fecha de inicio y semanas promedio desde la inscripcion).
+  - **Clases Totales** (promedio de clases completadas sobre el total de la ruta y su porcentaje real).
+  - **Clases Obligatorias** (barra de progreso independiente con porcentaje y relacion).
+  - **Ritmo Semanal** (% promedio de clases obligatorias completadas por semana desde el inicio).
+  - **Vitalidad Digital** (con ventana de 15 o 30 dias).
+  - **Progreso Reciente** (con ventana de 15 o 30 dias).
+  - **Cursos Totales** y **Cursos Obligatorios** (barras de progreso, con soporte para rutas de excepcion normalizadas a 1 curso como `100% de 1 curso` / `90% de 1 curso`).
+- Retrocompatibilidad automatica: si se carga un archivo antiguo sin los campos nuevos (`null`), los switches y bloques correspondientes se ocultan sin afectar el flujo.
 
 ### Metricas de docentes PLD
 
@@ -77,9 +80,9 @@ Frontend web para generar reportes ejecutivos educativos a partir de datos expor
 
 - Generacion de PDF desde una plantilla dedicada.
 - Validaciones previas antes de permitir la descarga.
-- Layout adaptado a la vista seleccionada de alumnos.
-- El PDF respeta los indicadores generales de alumnos visibles en la UI.
-- Si se ocultan los tres indicadores generales de alumnos, el PDF omite ese bloque y pasa directo al detalle por ruta.
+- Layout adaptado a la vista seleccionada de alumnos (Cards o Tabla) y a los indicadores activos por grupo.
+- El PDF respeta exactamente los indicadores visibles en la UI (grilla de resumen adaptativa hasta 2x2 con 4 metricas y franja de *Actividad y Ritmo de Avance* opcional).
+- Si se ocultan todos los indicadores generales de alumnos, el PDF omite ese bloque y pasa directo al detalle por ruta.
 - Encabezados y pies institucionales.
 - Banners localizados por idioma.
 - Nombre de archivo localizado.
@@ -96,7 +99,7 @@ src/
 |-- components/
 |   |-- Charts/                     # Graficos reutilizables.
 |   |-- Common/                     # BannerHeader y BannerFooter.
-|   |-- FileUpload/                 # Carga de archivos y envio al backend.
+|   |-- FileUpload/                 # Carga de archivos, selector inicial de idioma y guia rapida.
 |   |-- LanguageSelector/           # Selector de idioma del reporte.
 |   |-- Loading/                    # Estado visual de carga.
 |   |-- MentoringInput/             # Mentorias agendadas y concretadas.
@@ -116,6 +119,7 @@ src/
 |   `-- api.js                      # Comunicacion con FastAPI.
 `-- utils/
     |-- constants.js                # Constantes compartidas.
+    |-- formatters.js               # Formateo de fechas locales y calculo de progreso.
     `-- semaphoreLogic.js           # Logica de semaforos.
 ```
 
