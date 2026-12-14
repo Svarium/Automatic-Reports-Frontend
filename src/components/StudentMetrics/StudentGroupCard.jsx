@@ -36,26 +36,6 @@ const StudentGroupCard = ({ group }) => {
         updateGroupFeedback(group.route_name, newFeedback);
     };
 
-    const renderStylizedMetric = (value, showPercent = false) => {
-        if (typeof value !== 'string' || !value.includes(' de ')) {
-            return <span>{value}</span>;
-        }
-
-        const parts = value.split(' de ');
-        const current = parts[0];
-        const secondPart = parts[1].split(' ');
-        const total = secondPart[0];
-
-        return (
-            <div className="stylized-metric">
-                <span className="metric-current">{current}{showPercent ? '%' : ''}</span>
-                <span className="metric-suffix">
-                    {showPercent ? t('courses.percentOfCourses', { percent: current, total }) : t('courses.ofTotal', { total })}
-                </span>
-            </div>
-        );
-    };
-
     const parsedTotalCourses = parseCoursesProgress(group.metrics.courses_completion_percent, t);
     const parsedMandatoryCourses = group.metrics.mandatory_courses_completion_percent !== null
         ? parseCoursesProgress(group.metrics.mandatory_courses_completion_percent, t)
@@ -64,15 +44,18 @@ const StudentGroupCard = ({ group }) => {
     const vitalityValue = group.metrics[`digital_vitality_${vitalityTimeWindow}_percent`];
     const progressValue = group.metrics[`recent_progress_${progressTimeWindow}_percent`];
     const parsedMandatoryClasses = parseClassesRatio(group.metrics.mandatory_classes_completion_percent);
+    const parsedTotalClasses = parseClassesRatio(group.metrics.classes_completion_percent);
     const formattedEnrollmentDate = formatReferenceDate(group.metrics.enrollment_reference_date, locale);
     const avgWeeks = group.metrics.avg_weeks_enrolled;
     const hasEnrollmentMeta = showGroupEnrollmentContext && (formattedEnrollmentDate || (avgWeeks !== null && avgWeeks !== undefined));
     const weeklyPace = group.metrics.mandatory_classes_pace_percent_per_week;
     const hasWeeklyPace = showGroupWeeklyPace && weeklyPace !== null && weeklyPace !== undefined;
-    const showQuickMetrics = showGroupTotalClasses || showGroupVitality || showGroupRecentProgress || hasWeeklyPace;
+    const showQuickMetrics = showGroupVitality || showGroupRecentProgress || hasWeeklyPace;
     const showMandatoryClassesBar = showGroupMandatoryClasses && parsedMandatoryClasses !== null;
+    const showTotalClassesBar = showGroupTotalClasses && parsedTotalClasses !== null;
+    const showClassesSection = showMandatoryClassesBar || showTotalClassesBar;
     const showCoursesSection = group.metrics.mandatory_courses_completion_percent !== null && (showGroupMandatoryCourses || showGroupTotalCourses);
-    const showProgressBarsSection = showMandatoryClassesBar || showCoursesSection;
+    const showProgressBarsSection = showClassesSection || showCoursesSection;
 
     const studentsLabel = group.students_count === 1
         ? t('students.studentCount', { count: group.students_count })
@@ -101,12 +84,6 @@ const StudentGroupCard = ({ group }) => {
 
             {showQuickMetrics && (
                 <div className="group-metrics">
-                    {showGroupTotalClasses && (
-                        <div className="metric-item">
-                            <div className="metric-label">{t('students.completedClasses')}</div>
-                            <div className="metric-value">{renderStylizedMetric(group.metrics.classes_completion_percent)}</div>
-                        </div>
-                    )}
                     {hasWeeklyPace && (
                         <div className="metric-item">
                             <div className="metric-label">{t('students.weeklyPaceShort')}</div>
@@ -154,63 +131,92 @@ const StudentGroupCard = ({ group }) => {
 
             {showProgressBarsSection && (
                 <div className="course-progress-section">
-                    <div className="metric-label" style={{ marginBottom: '8px', borderBottom: '1px solid #333', paddingBottom: '4px' }}>
-                        {showCoursesSection ? t('students.courseProgress') : t('students.mandatoryClasses')}
-                    </div>
-
-                    <div className="dual-progress-container">
-                        {showMandatoryClassesBar && (
-                            <div className="progress-track">
-                                <span className="track-label" style={{ width: '90px' }}>{t('students.mandatoryClasses')}</span>
-                                <div className="progress-bar-container">
-                                    <div
-                                        className="progress-bar-fill teal-fill"
-                                        style={{ width: `${parsedMandatoryClasses.percent}%` }}
-                                    ></div>
-                                </div>
-                                <span className="track-value">
-                                    {t('courses.mandatoryClassesRatio', {
-                                        current: parsedMandatoryClasses.current,
-                                        total: parsedMandatoryClasses.total,
-                                        percent: parsedMandatoryClasses.percentFormatted,
-                                    })}
-                                </span>
+                    {showClassesSection && (
+                        <div style={{ marginBottom: showCoursesSection ? '14px' : '0' }}>
+                            <div className="metric-label" style={{ marginBottom: '8px', borderBottom: '1px solid #333', paddingBottom: '4px' }}>
+                                {t('students.classProgress')}
                             </div>
-                        )}
-
-                        {showCoursesSection && showGroupMandatoryCourses && parsedMandatoryCourses && (
-                            <div className="progress-track">
-                                <span className="track-label" style={{ width: showMandatoryClassesBar ? '90px' : '75px' }}>{t('students.mandatory')}</span>
-                                <div className="progress-bar-container">
-                                    <div
-                                        className="progress-bar-fill green-fill"
-                                        style={{ width: `${parsedMandatoryCourses.percent}%` }}
-                                    ></div>
-                                </div>
-                                <span className="track-value">{parsedMandatoryCourses.label}</span>
+                            <div className="dual-progress-container">
+                                {showMandatoryClassesBar && (
+                                    <div className="progress-track">
+                                        <span className="track-label" style={{ width: '90px' }}>{t('students.mandatoryClassesShort')}</span>
+                                        <div className="progress-bar-container">
+                                            <div
+                                                className="progress-bar-fill teal-fill"
+                                                style={{ width: `${parsedMandatoryClasses.percent}%` }}
+                                            ></div>
+                                        </div>
+                                        <span className="track-value">
+                                            {t('courses.mandatoryClassesRatio', {
+                                                current: parsedMandatoryClasses.current,
+                                                total: parsedMandatoryClasses.total,
+                                                percent: parsedMandatoryClasses.percentFormatted,
+                                            })}
+                                        </span>
+                                    </div>
+                                )}
+                                {showTotalClassesBar && (
+                                    <div className="progress-track">
+                                        <span className="track-label" style={{ width: '90px' }}>{t('students.totalClassesShort')}</span>
+                                        <div className="progress-bar-container">
+                                            <div
+                                                className="progress-bar-fill sky-fill"
+                                                style={{ width: `${parsedTotalClasses.percent}%` }}
+                                            ></div>
+                                        </div>
+                                        <span className="track-value">
+                                            {t('courses.mandatoryClassesRatio', {
+                                                current: parsedTotalClasses.current,
+                                                total: parsedTotalClasses.total,
+                                                percent: parsedTotalClasses.percentFormatted,
+                                            })}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
-                        )}
-
-                        {showCoursesSection && showGroupTotalCourses && (
-                            <div className="progress-track">
-                                <span className="track-label" style={{ width: showMandatoryClassesBar ? '90px' : (showGroupMandatoryCourses ? '75px' : '90px') }}>{t('students.totalCourses')}</span>
-                                <div className="progress-bar-container">
-                                    <div
-                                        className="progress-bar-fill blue-fill"
-                                        style={{ width: `${parsedTotalCourses.percent}%` }}
-                                    ></div>
-                                </div>
-                                <span className="track-value">{parsedTotalCourses.label}</span>
-                            </div>
-                        )}
-                    </div>
-                    {showCoursesSection && (
-                        <div style={{ marginTop: '8px', fontSize: '0.65rem', color: '#999', textAlign: 'left' }}>
-                            {t('students.totalCoursesNote')}
                         </div>
                     )}
+
+                    {showCoursesSection && (
+                        <div>
+                            <div className="metric-label" style={{ marginBottom: '8px', borderBottom: '1px solid #333', paddingBottom: '4px' }}>
+                                {t('students.courseProgress')}
+                            </div>
+                            <div className="dual-progress-container">
+                                {showGroupMandatoryCourses && parsedMandatoryCourses && (
+                                    <div className="progress-track">
+                                        <span className="track-label" style={{ width: '90px' }}>{t('students.mandatory')}</span>
+                                        <div className="progress-bar-container">
+                                            <div
+                                                className="progress-bar-fill green-fill"
+                                                style={{ width: `${parsedMandatoryCourses.percent}%` }}
+                                            ></div>
+                                        </div>
+                                        <span className="track-value">{parsedMandatoryCourses.label}</span>
+                                    </div>
+                                )}
+
+                                {showGroupTotalCourses && (
+                                    <div className="progress-track">
+                                        <span className="track-label" style={{ width: '90px' }}>{t('students.totalCourses')}</span>
+                                        <div className="progress-bar-container">
+                                            <div
+                                                className="progress-bar-fill blue-fill"
+                                                style={{ width: `${parsedTotalCourses.percent}%` }}
+                                            ></div>
+                                        </div>
+                                        <span className="track-value">{parsedTotalCourses.label}</span>
+                                    </div>
+                                )}
+                            </div>
+                            <div style={{ marginTop: '8px', fontSize: '0.65rem', color: '#999', textAlign: 'left' }}>
+                                {t('students.totalCoursesNote')}
+                            </div>
+                        </div>
+                    )}
+
                     {hasWeeklyPace && (
-                        <div style={{ marginTop: '4px', fontSize: '0.65rem', color: '#8b949e', textAlign: 'left' }}>
+                        <div style={{ marginTop: '6px', fontSize: '0.65rem', color: '#8b949e', textAlign: 'left' }}>
                             {t('students.weeklyPaceNote')}
                         </div>
                     )}

@@ -567,6 +567,10 @@
     background-color: #14b8a6;
 }
 
+.sky-fill {
+    background-color: #0ea5e9;
+}
+
 .track-value {
     min-width: 35px;
     white-space: nowrap;
