@@ -1,7 +1,7 @@
 import { useReport } from '../../context/ReportContext';
 import SemaphoreSelector from '../SemaphoreSelector/SemaphoreSelector';
 import { GROUP_FEEDBACK_OPTIONS, normalizeFeedbackKey } from '../../utils/constants';
-import { formatReferenceDate, parseClassesRatio } from '../../utils/formatters';
+import { formatReferenceDate, parseClassesRatio, parseCoursesProgress } from '../../utils/formatters';
 import './StudentMetrics.css';
 
 const StudentGroupCard = ({ group }) => {
@@ -56,22 +56,9 @@ const StudentGroupCard = ({ group }) => {
         );
     };
 
-    const parseCoursesStr = (str) => {
-        if (!str || typeof str !== 'string') return { current: 0, total: 1, percent: 0, label: t('courses.percentOfCourses', { percent: 0, total: 0 }) };
-        const parts = str.split(' de ');
-        if (parts.length < 2) return { current: 0, total: 1, percent: 0, label: str };
-        const current = parseFloat(parts[0]) || 0;
-        const totalPart = parts[1].split(' ')[0];
-        const total = parseFloat(totalPart) || 1;
-        const percent = total === 1
-            ? Math.min(100, Math.max(0, (current / total) * 100))  // caso especial Senior Track: "1.0 de 1" → 100%
-            : Math.min(100, Math.max(0, current));                  // caso normal: el numerador ya es el porcentaje
-        return { current, total, percent, label: t('courses.percentOfCourses', { percent: current, total }) };
-    };
-
-    const parsedTotalCourses = parseCoursesStr(group.metrics.courses_completion_percent);
+    const parsedTotalCourses = parseCoursesProgress(group.metrics.courses_completion_percent, t);
     const parsedMandatoryCourses = group.metrics.mandatory_courses_completion_percent !== null
-        ? parseCoursesStr(group.metrics.mandatory_courses_completion_percent)
+        ? parseCoursesProgress(group.metrics.mandatory_courses_completion_percent, t)
         : null;
 
     const vitalityValue = group.metrics[`digital_vitality_${vitalityTimeWindow}_percent`];

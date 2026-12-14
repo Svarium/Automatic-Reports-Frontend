@@ -231,6 +231,7 @@ const dictionaries = {
             none: 'Sin comunicación',
         },
         courses: {
+            percentOfCourse: '{percent}% de {total} curso',
             percentOfCourses: '{percent}% de {total} cursos',
             percentOfClasses: '{percent}% de {total} clases',
             percentOfClassesRatio: '{current} de {total} clases ({percent}%)',
@@ -464,6 +465,7 @@ const dictionaries = {
             none: 'No communication',
         },
         courses: {
+            percentOfCourse: '{percent}% of {total} course',
             percentOfCourses: '{percent}% of {total} courses',
             percentOfClasses: '{percent}% of {total} classes',
             percentOfClassesRatio: '{current} of {total} classes ({percent}%)',
@@ -697,6 +699,7 @@ const dictionaries = {
             none: 'Sem comunicação',
         },
         courses: {
+            percentOfCourse: '{percent}% de {total} curso',
             percentOfCourses: '{percent}% de {total} cursos',
             percentOfClasses: '{percent}% de {total} aulas',
             percentOfClassesRatio: '{current} de {total} aulas ({percent}%)',
