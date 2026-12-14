@@ -54,6 +54,8 @@ const dictionaries = {
             generalStatus: 'Estado General',
             redWarning: '⚠️ Hay al menos un grupo que requiere atención inmediata.',
             redWarningPdf: '⚠️ Hay grupos que requieren atención inmediata',
+            teacherRedWarning: '⚠️ Hay al menos un docente que requiere atención en su capacitación.',
+            teacherRedWarningPdf: '⚠️ Hay docentes que requieren atención en su capacitación',
         },
         sectionSelector: {
             title: 'Configuración del Reporte',
@@ -137,6 +139,7 @@ const dictionaries = {
             finishedCertifications: 'Certificaciones finalizadas',
             certificationRate: 'Tasa de Certificación',
             certificationStatus: 'Estado de Certificaciones',
+            generalStatus: 'Estado General de Docentes',
             finished: 'Finalizadas',
             pending: 'Pendientes',
             listTitle: 'Listado de Docentes',
@@ -199,6 +202,11 @@ const dictionaries = {
             generatedByValue: 'Reporte Automático Playground',
             date: 'Fecha:',
             filePrefix: 'Reporte',
+        },
+        markdown: {
+            exportButton: '📝 Exportar Markdown (.md)',
+            successTitle: '¡Markdown Exportado!',
+            successText: 'El archivo Markdown se ha descargado correctamente.',
         },
         validation: {
             missingSemaphores: 'Faltan definir semáforos para {count} grupos.',
@@ -291,6 +299,8 @@ const dictionaries = {
             generalStatus: 'Overall Status',
             redWarning: '⚠️ At least one group requires immediate attention.',
             redWarningPdf: '⚠️ Some groups require immediate attention',
+            teacherRedWarning: '⚠️ At least one teacher requires attention in their training.',
+            teacherRedWarningPdf: '⚠️ Some teachers require attention in their training',
         },
         sectionSelector: {
             title: 'Report Configuration',
@@ -374,6 +384,7 @@ const dictionaries = {
             finishedCertifications: 'Completed certifications',
             certificationRate: 'Certification Rate',
             certificationStatus: 'Certification Status',
+            generalStatus: 'Overall Teacher Status',
             finished: 'Completed',
             pending: 'Pending',
             listTitle: 'Teacher List',
@@ -436,6 +447,11 @@ const dictionaries = {
             generatedByValue: 'Playground Automatic Report',
             date: 'Date:',
             filePrefix: 'Report',
+        },
+        markdown: {
+            exportButton: '📝 Export Markdown (.md)',
+            successTitle: 'Markdown Exported!',
+            successText: 'The Markdown file was downloaded successfully.',
         },
         validation: {
             missingSemaphores: 'Semaphores are missing for {count} groups.',
@@ -528,6 +544,8 @@ const dictionaries = {
             generalStatus: 'Status Geral',
             redWarning: '⚠️ Há pelo menos um grupo que requer atenção imediata.',
             redWarningPdf: '⚠️ Há grupos que requerem atenção imediata',
+            teacherRedWarning: '⚠️ Há pelo menos um professor que requer atenção em sua capacitação.',
+            teacherRedWarningPdf: '⚠️ Há professores que requerem atenção em sua capacitação',
         },
         sectionSelector: {
             title: 'Configuração do Relatório',
@@ -611,6 +629,7 @@ const dictionaries = {
             finishedCertifications: 'Certificações concluídas',
             certificationRate: 'Taxa de Certificação',
             certificationStatus: 'Status das Certificações',
+            generalStatus: 'Status Geral dos Professores',
             finished: 'Concluídas',
             pending: 'Pendentes',
             listTitle: 'Lista de Professores',
@@ -673,6 +692,11 @@ const dictionaries = {
             generatedByValue: 'Relatório Automático Playground',
             date: 'Data:',
             filePrefix: 'Relatorio',
+        },
+        markdown: {
+            exportButton: '📝 Exportar Markdown (.md)',
+            successTitle: 'Markdown Exportado!',
+            successText: 'O arquivo Markdown foi baixado corretamente.',
         },
         validation: {
             missingSemaphores: 'Faltam definir semáforos para {count} grupos.',

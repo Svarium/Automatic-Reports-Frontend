@@ -2,7 +2,15 @@ import { useReport } from '../../context/ReportContext';
 import './SchoolHeader.css';
 
 const SchoolHeader = () => {
-    const { reportData, generalSemaphore, hasRedWarning, t } = useReport();
+    const {
+        reportData,
+        generalSemaphore,
+        hasRedWarning,
+        hasTeacherRedWarning,
+        includeStudents,
+        includeTeachers,
+        t,
+    } = useReport();
 
     if (!reportData || !reportData.school) return null;
 
@@ -33,9 +41,14 @@ const SchoolHeader = () => {
                 <p className="semaphore-status-text">
                     {t(`semaphores.${generalSemaphore}`)}
                 </p>
-                {hasRedWarning && (
+                {includeStudents && hasRedWarning && (
                     <p className="red-warning-legend">
                         {t('school.redWarning')}
+                    </p>
+                )}
+                {includeTeachers && hasTeacherRedWarning && (
+                    <p className="red-warning-legend">
+                        {t('school.teacherRedWarning')}
                     </p>
                 )}
             </div>

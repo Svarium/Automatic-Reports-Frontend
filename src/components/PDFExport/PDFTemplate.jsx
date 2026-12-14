@@ -33,11 +33,14 @@ const PDFTemplate = ({ contentRef }) => {
         reportData,
         generalSemaphore,
         semaphores,
+        teacherSemaphores,
+        generalTeacherSemaphore,
         studentObservations,
         teacherObservations,
         scheduledMentorings,
         completedMentorings,
         hasRedWarning,
+        hasTeacherRedWarning,
         groupFeedback,
         teacherSettings,
         teacherMetrics,
@@ -132,25 +135,45 @@ const PDFTemplate = ({ contentRef }) => {
         </div>
     );
 
-    const renderTeacherSummary = () => (
-        <>
-            <h2 className="pdf-title" style={{ color: '#333', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>{t('teachers.title')}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '15px', margin: '20px 0' }}>
-                <div style={{ padding: '15px', backgroundColor: '#f5f5f5', borderRadius: '8px', textAlign: 'center', border: '1px solid #eee' }}>
-                    <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.totalTeachers')}</div>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{teacherMetrics.totalTeachers}</div>
+    const renderTeacherSummary = () => {
+        const hasTeacherGeneralStatus = generalTeacherSemaphore && generalTeacherSemaphore !== 'gray';
+        const teacherSummaryCols = hasTeacherGeneralStatus ? 4 : 3;
+
+        return (
+            <>
+                <h2 className="pdf-title" style={{ color: '#333', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>{t('teachers.title')}</h2>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${teacherSummaryCols}, 1fr)`, gap: '15px', margin: '20px 0' }}>
+                    <div style={{ padding: '15px', backgroundColor: '#f5f5f5', borderRadius: '8px', textAlign: 'center', border: '1px solid #eee' }}>
+                        <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.totalTeachers')}</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{teacherMetrics.totalTeachers}</div>
+                    </div>
+                    <div style={{ padding: '15px', backgroundColor: '#e8f5e9', borderRadius: '8px', textAlign: 'center', border: '1px solid #d4edda' }}>
+                        <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.finishedCertifications')}</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#2e7d32' }}>{teacherMetrics.finishedCertifications}</div>
+                    </div>
+                    <div style={{ padding: '15px', backgroundColor: '#e3f2fd', borderRadius: '8px', textAlign: 'center', border: '1px solid #cce5ff' }}>
+                        <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.certificationRate')}</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#1565c0' }}>{teacherMetrics.certificationRate.toFixed(0)}%</div>
+                    </div>
+                    {hasTeacherGeneralStatus && (
+                        <div style={{
+                            padding: '15px',
+                            backgroundColor: '#f8fafc',
+                            borderRadius: '8px',
+                            textAlign: 'center',
+                            border: '1px solid #e2e8f0',
+                            borderTop: `4px solid ${semaphoreColor(generalTeacherSemaphore)}`
+                        }}>
+                            <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.generalStatus')}</div>
+                            <div style={{ fontSize: '15px', fontWeight: '800', color: semaphoreColor(generalTeacherSemaphore), marginTop: '4px' }}>
+                                {t(`semaphores.${generalTeacherSemaphore}`)}
+                            </div>
+                        </div>
+                    )}
                 </div>
-                <div style={{ padding: '15px', backgroundColor: '#e8f5e9', borderRadius: '8px', textAlign: 'center', border: '1px solid #d4edda' }}>
-                    <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.finishedCertifications')}</div>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#2e7d32' }}>{teacherMetrics.finishedCertifications}</div>
-                </div>
-                <div style={{ padding: '15px', backgroundColor: '#e3f2fd', borderRadius: '8px', textAlign: 'center', border: '1px solid #cce5ff' }}>
-                    <div style={{ fontSize: '11px', color: '#666' }}>{t('teachers.certificationRate')}</div>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#1565c0' }}>{teacherMetrics.certificationRate.toFixed(0)}%</div>
-                </div>
-            </div>
-        </>
-    );
+            </>
+        );
+    };
 
     const renderTeacherListChunk = (chunk, chunkIdx) => (
         <>
@@ -165,18 +188,26 @@ const PDFTemplate = ({ contentRef }) => {
                         communication: normalizeCommunicationKey(rawSettings.communication),
                     };
                     const activePlds = teacher.plds.filter(item => !settings.deletedPlds.includes(item.certification_name));
+                    const teacherSemaphore = teacherSemaphores[teacher.name] || 'gray';
+                    const teacherSemColor = semaphoreColor(teacherSemaphore);
                     return (
                         <div key={index} style={{
                             padding: '12px',
                             backgroundColor: '#fdfdfd',
                             border: '1px solid #efefef',
+                            borderLeft: teacherSemaphore !== 'gray' ? `4px solid ${teacherSemColor}` : '1px solid #efefef',
                             borderRadius: '8px',
                             pageBreakInside: 'avoid',
                             marginBottom: '5px'
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                                    <span style={{ fontSize: '11px', fontWeight: '800', color: '#000' }}>{teacher.name}</span>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        {teacherSemaphore !== 'gray' && (
+                                            <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: teacherSemColor, display: 'inline-block', flexShrink: 0 }} />
+                                        )}
+                                        <span style={{ fontSize: '11px', fontWeight: '800', color: '#000' }}>{teacher.name}</span>
+                                    </div>
                                     <span style={{
                                         fontSize: '7px',
                                         padding: '1px 6px',
@@ -557,9 +588,14 @@ const PDFTemplate = ({ contentRef }) => {
                             {generalSemaphore === 'red' && '✕'}
                         </div>
                         <h2 style={{ fontSize: '24px', margin: '0', color: '#000000' }}>{t('school.generalStatus')}: {t(`semaphores.${generalSemaphore}`)}</h2>
-                        {hasRedWarning && (
+                        {includeStudents && hasRedWarning && (
                             <div style={{ color: '#ff8d7a', fontSize: '14px', fontWeight: '700', marginTop: '10px' }}>
                                 {t('school.redWarningPdf')}
+                            </div>
+                        )}
+                        {includeTeachers && hasTeacherRedWarning && (
+                            <div style={{ color: '#ff8d7a', fontSize: '14px', fontWeight: '700', marginTop: '6px' }}>
+                                {t('school.teacherRedWarningPdf')}
                             </div>
                         )}
                     </div>
