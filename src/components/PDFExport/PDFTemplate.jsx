@@ -1,6 +1,7 @@
 import { useReport } from '../../context/ReportContext';
 import { getLocalizedBanner } from '../../i18n/assets';
 import { normalizeCommunicationKey, normalizeFeedbackKey } from '../../utils/constants';
+import { formatReferenceDate } from '../../utils/formatters';
 import bannerPortadaFooter from '../../assets/banner-portada-footer.png';
 
 const chunkArray = (array, size) => {
@@ -45,6 +46,8 @@ const PDFTemplate = ({ contentRef }) => {
         includeTeachers,
         studentViewMode,
         showMandatoryCourseMetric,
+        showMandatoryClassesAvgMetric,
+        showCourseContextSummary,
         showVitalityMetric,
         showProgressMetric,
         showGroupMandatoryCourses,
@@ -67,8 +70,21 @@ const PDFTemplate = ({ contentRef }) => {
     const shouldBeInline = isShortObservations && lastChunkSize <= 6;
     const visibleTeachers = includeTeachers ? (teachers_pld?.teachers?.filter(item => !teacherSettings[item.name]?.isDeleted) || []) : [];
     const teacherChunks = chunkArray(visibleTeachers, 12);
-    const studentSummaryMetricCount = [showMandatoryCourseMetric, showVitalityMetric, showProgressMetric].filter(Boolean).length;
-    const showStudentSummaryBlock = studentSummaryMetricCount > 0;
+    const hasMandatoryClassesAvg = students?.summary?.mandatory_classes_avg_percent !== null && students?.summary?.mandatory_classes_avg_percent !== undefined;
+    const hasCourseContext = [
+        students?.summary?.enrollment_reference_date,
+        students?.summary?.avg_weeks_enrolled,
+        students?.summary?.mandatory_classes_pace_percent_per_week,
+    ].some((val) => val !== null && val !== undefined);
+    const formattedEnrollmentDate = formatReferenceDate(students?.summary?.enrollment_reference_date, locale);
+    const studentSummaryMetricCount = [
+        showMandatoryCourseMetric,
+        hasMandatoryClassesAvg && showMandatoryClassesAvgMetric,
+        showVitalityMetric,
+        showProgressMetric,
+    ].filter(Boolean).length;
+    const showStudentSummaryBlock = studentSummaryMetricCount > 0 || (hasCourseContext && showCourseContextSummary);
+    const summaryGridColumns = studentSummaryMetricCount === 4 ? 2 : Math.max(1, studentSummaryMetricCount);
 
     const formatClassMetric = (value) => {
         if (typeof value !== 'string' || !value.includes(' de ')) return value;
@@ -399,41 +415,93 @@ const PDFTemplate = ({ contentRef }) => {
                             {chunkIdx === 0 && showStudentSummaryBlock && (
                                 <>
                                     <h2 className="pdf-title" style={{ color: '#333', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>{t('students.title')}</h2>
-                                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${studentSummaryMetricCount}, 1fr)`, gap: '15px', margin: '20px 0' }}>
-                                        {showMandatoryCourseMetric && (
-                                            <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #00cc7e', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                                <div style={{ flex: 1 }}>
-                                                    <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.mandatoryRateTitle')}</div>
-                                                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{(students.summary.mandatory_courses_full_completion_percent || 0).toFixed(1)}%</div>
+                                    {studentSummaryMetricCount > 0 && (
+                                        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${summaryGridColumns}, 1fr)`, gap: '15px', margin: '20px 0' }}>
+                                            {showMandatoryCourseMetric && (
+                                                <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #00cc7e', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.mandatoryRateTitle')}</div>
+                                                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{(students.summary.mandatory_courses_full_completion_percent || 0).toFixed(1)}%</div>
+                                                    </div>
+                                                    <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
+                                                        {t('students.mandatoryRateDescription')}
+                                                    </div>
                                                 </div>
-                                                <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
-                                                    {t('students.mandatoryRateDescription')}
+                                            )}
+                                            {hasMandatoryClassesAvg && showMandatoryClassesAvgMetric && (
+                                                <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #14b8a6', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.mandatoryClassesAvgTitle')}</div>
+                                                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{students.summary.mandatory_classes_avg_percent.toFixed(1)}%</div>
+                                                    </div>
+                                                    <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
+                                                        {t('students.mandatoryClassesAvgDescription')}
+                                                    </div>
                                                 </div>
+                                            )}
+                                            {showVitalityMetric && (
+                                                <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #2196F3', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.vitalityTitle')} (30 {t('common.days')})</div>
+                                                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{students.summary.digital_vitality_30d_avg.toFixed(1)}%</div>
+                                                    </div>
+                                                    <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
+                                                        {t('students.vitalityDescription', { days: 30 })}
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {showProgressMetric && (
+                                                <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #8383fd', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.recentProgressTitle')} (15 {t('common.days')})</div>
+                                                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{students.summary.recent_progress_15d_avg.toFixed(1)}%</div>
+                                                    </div>
+                                                    <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
+                                                        {t('students.recentProgressDescription', { days: 15 })}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                    {hasCourseContext && showCourseContextSummary && (
+                                        <div style={{
+                                            margin: '0 0 20px 0',
+                                            padding: '10px 14px',
+                                            backgroundColor: '#f8fafc',
+                                            borderRadius: '8px',
+                                            border: '1px solid #e2e8f0',
+                                            borderLeft: '4px solid #14b8a6'
+                                        }}>
+                                            <div style={{ fontSize: '9px', fontWeight: '800', color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '8px' }}>
+                                                {t('students.courseContextTitle')}
                                             </div>
-                                        )}
-                                        {showVitalityMetric && (
-                                            <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #2196F3', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                                <div style={{ flex: 1 }}>
-                                                    <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.vitalityTitle')} (30 {t('common.days')})</div>
-                                                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{students.summary.digital_vitality_30d_avg.toFixed(1)}%</div>
-                                                </div>
-                                                <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
-                                                    {t('students.vitalityDescription', { days: 30 })}
-                                                </div>
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+                                                {formattedEnrollmentDate && (
+                                                    <div>
+                                                        <div style={{ fontSize: '8.5px', color: '#64748b' }}>📅 {t('students.enrollmentStart')}</div>
+                                                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#0f172a', marginTop: '2px' }}>{formattedEnrollmentDate}</div>
+                                                    </div>
+                                                )}
+                                                {students.summary.avg_weeks_enrolled !== null && students.summary.avg_weeks_enrolled !== undefined && (
+                                                    <div>
+                                                        <div style={{ fontSize: '8.5px', color: '#64748b' }}>⏱️ {t('students.avgWeeksEnrolled')}</div>
+                                                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#0f172a', marginTop: '2px' }}>{t('students.weeksCount', { count: students.summary.avg_weeks_enrolled })}</div>
+                                                    </div>
+                                                )}
+                                                {students.summary.mandatory_classes_pace_percent_per_week !== null && students.summary.mandatory_classes_pace_percent_per_week !== undefined && (
+                                                    <div>
+                                                        <div style={{ fontSize: '8.5px', color: '#64748b' }}>🚀 {t('students.weeklyPace')}</div>
+                                                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#0f766e', marginTop: '2px' }}>
+                                                            {t('students.pacePerWeek', { value: students.summary.mandatory_classes_pace_percent_per_week })}
+                                                        </div>
+                                                        <div style={{ fontSize: '7.5px', color: '#64748b', fontStyle: 'italic', lineHeight: '1.2', marginTop: '2px' }}>
+                                                            {t('students.weeklyPaceHint')}
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
-                                        )}
-                                        {showProgressMetric && (
-                                            <div style={{ padding: '15px', backgroundColor: '#f0f4f8', borderRadius: '8px', borderLeft: '4px solid #8383fd', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                                <div style={{ flex: 1 }}>
-                                                    <div style={{ fontSize: '11px', color: '#555', fontWeight: 'bold' }}>{t('students.recentProgressTitle')} (15 {t('common.days')})</div>
-                                                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#000' }}>{students.summary.recent_progress_15d_avg.toFixed(1)}%</div>
-                                                </div>
-                                                <div style={{ flex: 1, fontSize: '8px', color: '#777', fontStyle: 'italic', lineHeight: '1.2', borderLeft: '1px solid #d1d9e0', paddingLeft: '8px' }}>
-                                                    {t('students.recentProgressDescription', { days: 15 })}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
                                 </>
                             )}
 

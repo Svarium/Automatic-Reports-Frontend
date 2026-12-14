@@ -44,6 +44,8 @@ export const ReportProvider = ({ children }) => {
 
     // Opciones de visualización de métricas
     const [showMandatoryCourseMetric, setShowMandatoryCourseMetric] = useState(true);
+    const [showMandatoryClassesAvgMetric, setShowMandatoryClassesAvgMetric] = useState(true);
+    const [showCourseContextSummary, setShowCourseContextSummary] = useState(true);
     const [showVitalityMetric, setShowVitalityMetric] = useState(true);
     const [showProgressMetric, setShowProgressMetric] = useState(true);
     const [showGroupMandatoryCourses, setShowGroupMandatoryCourses] = useState(true);
@@ -323,6 +325,8 @@ export const ReportProvider = ({ children }) => {
         setIncludeTeachers(true);
         setStudentViewMode('cards');
         setShowMandatoryCourseMetric(true);
+        setShowMandatoryClassesAvgMetric(true);
+        setShowCourseContextSummary(true);
         setShowVitalityMetric(true);
         setShowProgressMetric(true);
         setLanguage('es');
@@ -434,6 +438,10 @@ export const ReportProvider = ({ children }) => {
         setStudentViewMode,
         showMandatoryCourseMetric,
         setShowMandatoryCourseMetric,
+        showMandatoryClassesAvgMetric,
+        setShowMandatoryClassesAvgMetric,
+        showCourseContextSummary,
+        setShowCourseContextSummary,
         showVitalityMetric,
         setShowVitalityMetric,
         showProgressMetric,
